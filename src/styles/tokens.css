@@ -1,0 +1,36 @@
+:root {
+  --font-display: 'Sora Variable', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --dark-bg: #050505;
+  --dark-text: #ffffff;
+  --dark-accent: #bdff00;
+  --dark-muted: #767676;
+
+  --light-bg: #f2f3ee;
+  --light-text: #0a0a0a;
+  --light-accent: #9bd400;
+  --light-muted: #6b6e64;
+
+  --step-h1: clamp(48px, 8vw, 96px);
+  --step-h2: clamp(36px, 5.5vw, 72px);
+  --step-body: clamp(18px, 1.4vw, 20px);
+  --step-label: 13px;
+
+  --space-section: clamp(96px, 12vw, 180px);
+  --space-gutter: clamp(20px, 4vw, 64px);
+}
+
+[data-theme='dark'] {
+  --bg: var(--dark-bg);
+  --text: var(--dark-text);
+  --accent: var(--dark-accent);
+  --muted: var(--dark-muted);
+}
+
+[data-theme='light'] {
+  --bg: var(--light-bg);
+  --text: var(--light-text);
+  --accent: var(--light-accent);
+  --muted: var(--light-muted);
+}
