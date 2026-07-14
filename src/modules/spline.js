@@ -47,15 +47,40 @@ function configureScene(viewer) {
     //   (frame tada prekriva orb pa se vidi samo grain bleed), ostaje nadole
     // - osvetljeni backdrop (Rectangle, spotlight "pod" iz hero-a) se gasi
     //   čim se izađe iz hero-a — međuprostor pre orba je potpuno taman
-    const update = () => {
-      sphere.visible =
-        frame.getBoundingClientRect().top < window.innerHeight * 0.25;
-      if (backdrop) {
-        backdrop.visible = window.scrollY < hero.offsetHeight * 0.5;
+    // Umesto naglog pali/gasi, oba objekta se skaliraju ka cilju (lerp) pa
+    // svetlo i grain postepeno izranjaju/nestaju.
+    const fades = [
+      {
+        obj: sphere,
+        test: () =>
+          frame.getBoundingClientRect().top < window.innerHeight * 0.25,
+      },
+      backdrop && {
+        obj: backdrop,
+        test: () => window.scrollY < hero.offsetHeight * 0.5,
+      },
+    ]
+      .filter(Boolean)
+      .map((f) => ({
+        ...f,
+        base: { x: f.obj.scale.x, y: f.obj.scale.y, z: f.obj.scale.z },
+        current: f.test() ? 1 : 0,
+      }));
+
+    const EASE = 0.06;
+    const tick = () => {
+      for (const f of fades) {
+        const target = f.test() ? 1 : 0;
+        f.current += (target - f.current) * EASE;
+        const k = Math.max(f.current, 0.0001);
+        f.obj.scale.x = f.base.x * k;
+        f.obj.scale.y = f.base.y * k;
+        f.obj.scale.z = f.base.z * k;
+        f.obj.visible = f.current > 0.01;
       }
+      requestAnimationFrame(tick);
     };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
+    tick();
   };
   viewer.addEventListener('load-complete', setup, { once: true });
   // fallback ako je event već prošao pre attach-a
