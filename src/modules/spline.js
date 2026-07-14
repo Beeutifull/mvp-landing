@@ -37,14 +37,28 @@ function configureScene(viewer) {
       });
 
     const sphere = objects.find((o) => o.name === 'Sphere');
-    const hero = document.getElementById('hero');
-    if (!sphere || !hero) return;
+    if (!sphere) return;
 
+    // orb sme da se vidi SAMO kao svetlo koje curi oko sadržaja koji ga
+    // prekriva (kao na referenci) — nikad kao gola kugla u praznom prostoru.
+    // Zato: vidljiv samo kad neki sadržajni blok pokriva centar ekrana.
+    // samo veliki puni blokovi — sitniji elementi (kartice, tabele) bi
+    // pravili treperenje dok centar prelazi preko njih i razmaka
+    const COVERS = '.video-frame, .calendly-slot';
+    let raf = 0;
     const update = () => {
-      sphere.visible = window.scrollY > hero.offsetHeight * 0.6;
+      raf = 0;
+      const el = document.elementFromPoint(
+        window.innerWidth / 2,
+        window.innerHeight / 2,
+      );
+      sphere.visible = !!(el && el.closest(COVERS));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
   };
   viewer.addEventListener('load-complete', setup, { once: true });
   // fallback ako je event već prošao pre attach-a
