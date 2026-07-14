@@ -16,19 +16,32 @@ function mountViewer(container, url) {
   return viewer;
 }
 
+// 'load-complete' event ume da izostane, a fiksni timeout zna da bude
+// prerano (scena još nije učitala objekte) — zato polling do spremnosti
+function whenSceneReady(viewer, fn) {
+  let tries = 0;
+  let done = false;
+  const attempt = () => {
+    if (done) return;
+    const app = viewer._spline;
+    if (app && app.getAllObjects && app.getAllObjects().length > 0) {
+      done = true;
+      fn(app);
+      return;
+    }
+    if (tries++ < 60) setTimeout(attempt, 500);
+  };
+  viewer.addEventListener('load-complete', attempt, { once: true });
+  attempt();
+}
+
 // u bg sceni krijemo staklaste latice dijamanta (Top/Bottom grupe), a jezgro
 // (Sphere) ostavljamo ŽIVO jer njegovo svetlo hrani grain — samo ga krijemo
 // dok je korisnik u hero sekciji, pa ga palimo dalje niz stranicu.
 // grain je post-processing pa ostaje uvek. _spline je interni API viewera —
 // verzija je zakucana u package.json, pa je pristup stabilan.
 function configureScene(viewer) {
-  let done = false;
-  const setup = () => {
-    if (done) return;
-    const app = viewer._spline;
-    if (!app || !app.getAllObjects) return;
-    done = true;
-
+  whenSceneReady(viewer, (app) => {
     const objects = app.getAllObjects();
     // latice dijamanta + osvetljeni backdrop (spotlight "pod") — trajno ugašeni
     objects
@@ -86,10 +99,7 @@ function configureScene(viewer) {
     };
     setOrbScale(0);
     requestAnimationFrame(tick);
-  };
-  viewer.addEventListener('load-complete', setup, { once: true });
-  // fallback ako je event već prošao pre attach-a
-  setTimeout(setup, 4000);
+  });
 }
 
 export function initSpline() {
@@ -111,33 +121,28 @@ export function initSpline() {
         const hv = mountViewer(hero, HERO_SCENE);
         // scena ne sme da prekrije hero copy neprozirnom pozadinom
         hv.setAttribute('background', 'rgba(0,0,0,0)');
-        const trim = () => {
-          const app = hv._spline;
-          if (app && app.getAllObjects) {
-            // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
-            // Cube je sivi backdrop panel iza pruga — ne treba nam
-            app
-              .getAllObjects()
-              .filter((o) =>
-                ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
-              )
-              .forEach((o) => {
-                o.visible = false;
-              });
-            // kadar kalibrisan sa korisnikom (15.07.2026): cela formacija
-            // pruga vidljiva na desnoj polovini hero-a — pan kamere +
-            // zoom-out (objekti se ne diraju jer je Sphere animiran)
-            if (app._camera) {
-              app._camera.position.x = -44;
-              app._camera.position.y = 748;
-            }
-            app.setZoom(0.53);
+        whenSceneReady(hv, (app) => {
+          // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
+          // Cube je sivi backdrop panel iza pruga — ne treba nam
+          app
+            .getAllObjects()
+            .filter((o) =>
+              ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
+            )
+            .forEach((o) => {
+              o.visible = false;
+            });
+          // kadar kalibrisan sa korisnikom (15.07.2026): cela formacija
+          // pruga vidljiva na desnoj polovini hero-a — pan kamere +
+          // zoom-out (objekti se ne diraju jer je Sphere animiran)
+          if (app._camera) {
+            app._camera.position.x = -44;
+            app._camera.position.y = 748;
           }
+          app.setZoom(0.53);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
           if (logo) logo.remove();
-        };
-        hv.addEventListener('load-complete', trim, { once: true });
-        setTimeout(trim, 4000);
+        });
       }
     },
     { once: true },
