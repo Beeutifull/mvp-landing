@@ -24,4 +24,24 @@ export function initNav() {
     const el = document.getElementById(id);
     if (el) observer.observe(el);
   });
+
+  // side-nav prati temu sekcije u visini svog centra (difference blend
+  // pravi ljubičasti akcenat na svetloj pozadini, pa boje menjamo klasom)
+  const nav = document.querySelector('.side-nav');
+  const themeObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          nav.classList.toggle(
+            'on-light',
+            entry.target.dataset.theme === 'light',
+          );
+        }
+      }
+    },
+    { rootMargin: '-49% 0px -49% 0px' },
+  );
+  document
+    .querySelectorAll('section[data-theme]')
+    .forEach((s) => themeObserver.observe(s));
 }

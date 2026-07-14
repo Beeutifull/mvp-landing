@@ -21,7 +21,6 @@
   flex-direction: column;
   gap: 14px;
   z-index: 40;
-  mix-blend-mode: difference;
 }
 
 .side-nav a {
@@ -29,8 +28,13 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.45);
+  /* min 4.5:1 na #050505 (AA za 13px tekst) */
+  color: rgba(255, 255, 255, 0.55);
   transition: color 0.2s ease;
+}
+
+.side-nav.on-light a {
+  color: rgba(10, 10, 10, 0.62);
 }
 
 .side-nav .diamond {
@@ -44,9 +48,18 @@
   color: #fff;
 }
 
+.side-nav.on-light a.is-active {
+  color: #0a0a0a;
+}
+
 .side-nav a.is-active .diamond {
   background: var(--dark-accent);
   border-color: var(--dark-accent);
+}
+
+.side-nav.on-light a.is-active .diamond {
+  background: var(--light-accent);
+  border-color: var(--light-accent);
 }
 
 @media (max-width: 1023px) {
@@ -56,5 +69,10 @@
 
   .bottom-strip {
     font-size: 11px;
+  }
+
+  /* srednja stavka lomi strip u dva reda na uskim ekranima */
+  .bottom-strip span:nth-child(2) {
+    display: none;
   }
 }

@@ -11,6 +11,7 @@ import {
   PointLight,
   AmbientLight,
   CanvasTexture,
+  SRGBColorSpace,
 } from 'three';
 
 const LIME = 0xbdff00;
@@ -35,7 +36,10 @@ function makeCodeTexture() {
     ctx.fillStyle = line.startsWith('$') ? '#ffffff' : '#bdff00';
     ctx.fillText(line, 24, 48 + i * 32);
   });
-  return new CanvasTexture(canvas);
+  const texture = new CanvasTexture(canvas);
+  // bez ovoga tekstura se pere u sivo (linear → sRGB output)
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 }
 
 export default function initHero3d(container) {
@@ -53,12 +57,12 @@ export default function initHero3d(container) {
   const glass = new Mesh(
     new BoxGeometry(3.4, 2.5, 0.12),
     new MeshPhysicalMaterial({
-      color: 0x111111,
-      transmission: 0.6,
-      roughness: 0.25,
-      metalness: 0.1,
+      color: 0x0a0a0a,
+      transmission: 0.5,
+      roughness: 0.2,
+      metalness: 0.15,
       emissive: LIME,
-      emissiveIntensity: 0.06,
+      emissiveIntensity: 0.035,
     }),
   );
   group.add(glass);
@@ -72,9 +76,9 @@ export default function initHero3d(container) {
   group.add(screen);
 
   scene.add(group);
-  scene.add(new AmbientLight(0xffffff, 0.5));
+  scene.add(new AmbientLight(0xffffff, 0.35));
 
-  const keyLight = new PointLight(LIME, 60);
+  const keyLight = new PointLight(LIME, 40);
   keyLight.position.set(-4, 2, 4);
   scene.add(keyLight);
 

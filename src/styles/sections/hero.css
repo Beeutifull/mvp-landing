@@ -2,6 +2,10 @@
   min-height: 100vh;
   display: flex;
   align-items: center;
+  /* kompaktnija vertikala: CTA mora biti iznad folda,
+     a fiksni bottom-strip ne sme da gazi trust strip */
+  padding-top: clamp(56px, 8vh, 112px);
+  padding-bottom: clamp(72px, 8vh, 104px);
 }
 
 .hero-grid {
@@ -16,7 +20,7 @@
 
 .hero-copy h1 {
   font-size: var(--step-h1);
-  margin: 24px 0;
+  margin: 16px 0;
 }
 
 .hero-sub {
@@ -27,7 +31,7 @@
 
 .hero-trust {
   color: var(--accent);
-  margin-bottom: 40px;
+  margin-bottom: 28px;
 }
 
 .btn-cta {

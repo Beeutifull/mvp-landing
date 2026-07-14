@@ -25,6 +25,13 @@ section {
   position: relative;
 }
 
+/* na desktopu side-nav dobija svoju traku — sadržaj ne ide pod njega */
+@media (min-width: 1024px) {
+  section {
+    padding-inline: max(var(--space-gutter), 13vw);
+  }
+}
+
 img,
 svg,
 video,

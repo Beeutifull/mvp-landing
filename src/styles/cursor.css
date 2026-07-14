@@ -39,6 +39,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #bdff00;
+  /* bela + difference = čista inverzija na obe teme
+     (lime bi difference pretvorio u ljubičastu na svetlom) */
+  background: #fff;
   transform: translate(-50%, -50%);
 }
