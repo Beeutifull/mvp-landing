@@ -30,5 +30,5 @@
      odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle;
      translateY vertikalno centrira formaciju (kamera se ne dira) */
   filter: hue-rotate(70deg) saturate(1.2) contrast(1.65) brightness(0.78);
-  transform: translateY(13%);
+  transform: translate(-50px, calc(13% + 50px));
 }
