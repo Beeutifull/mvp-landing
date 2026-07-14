@@ -151,4 +151,4 @@ mvp-landing/
 - Naziv brenda / ime koje ide u bottom strip i logo
 - Calendly/Cal.com link · Loom video link · live demo link
 - Fotografija za About · LinkedIn/GitHub URL-ovi
-- Screenshot proizvoda za hero browser-frame (do tada generički mono-kod vizual)
+- Sadržaj koda koji se ispisuje u 3D hero terminalu (do tada generički mono-kod vizual)
