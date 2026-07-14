@@ -18,8 +18,14 @@ import { initNav } from './modules/nav.js';
 import { initMotion } from './modules/motion.js';
 import { initReveals } from './modules/reveal.js';
 import { initCursor } from './modules/cursor.js';
+import { initTimeline } from './modules/timeline.js';
+import { initCiCard } from './modules/ci-card.js';
+import { initTilt } from './modules/tilt.js';
 
 initNav();
 initMotion();
 initReveals();
 initCursor();
+initTimeline();
+initCiCard();
+initTilt();
