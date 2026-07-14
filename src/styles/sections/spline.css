@@ -15,9 +15,15 @@
 /* hero Spline embed (Retrofuturism remix) — scena se prostire preko celog
    hero-a kao na originalu (tekst objekti scene su sakriveni kroz JS), pruge
    prirodno sedaju gore-desno; hue-rotate prebacuje narandžastu u naš lime */
+#hero {
+  overflow: hidden; /* canvas je namerno veći od sekcije */
+}
+
 #hero-spline {
   position: absolute;
-  inset: 0;
+  /* canvas proširen van vidljivog polja da translate/zoom nikad ne
+     uvuku njegove ivice u kadar (horizontalni rez sa vrha) */
+  inset: -220px -100px -120px 0;
   z-index: 0;
   pointer-events: none;
 }
@@ -28,7 +34,7 @@
   height: 100%;
   /* hue-rotate: narandžasta → lime; contrast+brightness utapaju sivi
      odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle;
-     translateY vertikalno centrira formaciju (kamera se ne dira) */
-  filter: hue-rotate(70deg) saturate(1.2) contrast(1.65) brightness(0.78);
-  transform: translate(-50px, calc(13% + 75px));
+     translate pozicionira formaciju (kamera se ne dira) */
+  filter: hue-rotate(70deg) saturate(1.25) contrast(1.85) brightness(0.72);
+  transform: translate(-50px, calc(10% + 75px));
 }
