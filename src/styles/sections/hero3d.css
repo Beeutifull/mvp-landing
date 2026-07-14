@@ -12,6 +12,6 @@
 }
 
 #hero-3d.is-static::before {
-  content: '$ npm run deploy\A \2713 typecheck\A \2713 lint\A \2713 tests (142 passed)\A \2192 live at prod.your-mvp.com';
+  content: '$ npm run deploy\A ✓ typecheck\A ✓ lint\A ✓ tests (142 passed)\A → live at prod.your-mvp.com';
   white-space: pre;
 }

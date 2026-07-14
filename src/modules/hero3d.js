@@ -108,6 +108,11 @@ export default function initHero3d(container) {
     cancelAnimationFrame(rafId);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('resize', resize);
+    glass.geometry.dispose();
+    glass.material.dispose();
+    screen.geometry.dispose();
+    screen.material.map.dispose();
+    screen.material.dispose();
     renderer.dispose();
     container.innerHTML = '';
   };
