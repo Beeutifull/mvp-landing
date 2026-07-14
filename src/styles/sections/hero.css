@@ -53,13 +53,7 @@
   box-shadow: 0 0 32px rgba(189, 255, 0, 0.45);
 }
 
-#hero-3d {
-  aspect-ratio: 1;
-  width: 100%;
-}
-
-/* glow dolazi iz WebGL pozadine (.bg-canvas); CSS fallback samo bez WebGL-a */
-html.no-webgl .glow-edges::before {
+html.no-spline .glow-edges::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -67,10 +61,6 @@ html.no-webgl .glow-edges::before {
   background:
     radial-gradient(85% 65% at -12% 55%, rgba(189, 255, 0, 0.3), transparent 58%),
     radial-gradient(60% 45% at 108% 8%, rgba(189, 255, 0, 0.16), transparent 62%);
-}
-
-html.no-webgl section[data-theme='dark'] {
-  background: var(--dark-bg);
 }
 
 @media (max-width: 1023px) {

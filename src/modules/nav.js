@@ -12,8 +12,15 @@ export function initNav() {
         const link = byId.get(entry.target.id);
         if (!link) continue;
         if (entry.isIntersecting) {
-          links.forEach((a) => a.classList.remove('is-active'));
+          links.forEach((a) => {
+            a.classList.remove('is-active');
+            a.removeAttribute('aria-current');
+          });
           link.classList.add('is-active');
+          link.setAttribute('aria-current', 'true');
+        } else if (link.classList.contains('is-active')) {
+          link.classList.remove('is-active');
+          link.removeAttribute('aria-current');
         }
       }
     },
@@ -24,24 +31,4 @@ export function initNav() {
     const el = document.getElementById(id);
     if (el) observer.observe(el);
   });
-
-  // side-nav prati temu sekcije u visini svog centra (difference blend
-  // pravi ljubičasti akcenat na svetloj pozadini, pa boje menjamo klasom)
-  const nav = document.querySelector('.side-nav');
-  const themeObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          nav.classList.toggle(
-            'on-light',
-            entry.target.dataset.theme === 'light',
-          );
-        }
-      }
-    },
-    { rootMargin: '-49% 0px -49% 0px' },
-  );
-  document
-    .querySelectorAll('section[data-theme]')
-    .forEach((s) => themeObserver.observe(s));
 }

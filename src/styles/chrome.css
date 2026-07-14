@@ -33,10 +33,6 @@
   transition: color 0.2s ease;
 }
 
-.side-nav.on-light a {
-  color: rgba(10, 10, 10, 0.62);
-}
-
 .side-nav .diamond {
   width: 8px;
   height: 8px;
@@ -48,18 +44,9 @@
   color: #fff;
 }
 
-.side-nav.on-light a.is-active {
-  color: #0a0a0a;
-}
-
 .side-nav a.is-active .diamond {
   background: var(--dark-accent);
   border-color: var(--dark-accent);
-}
-
-.side-nav.on-light a.is-active .diamond {
-  background: var(--light-accent);
-  border-color: var(--light-accent);
 }
 
 @media (max-width: 1023px) {

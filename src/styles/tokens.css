@@ -5,12 +5,7 @@
   --dark-bg: #050505;
   --dark-text: #ffffff;
   --dark-accent: #bdff00;
-  --dark-muted: #767676;
-
-  --light-bg: #f2f3ee;
-  --light-text: #0a0a0a;
-  --light-accent: #9bd400;
-  --light-muted: #6b6e64;
+  --dark-muted: #8f8f8f;
 
   --step-h1: clamp(48px, 8vw, 96px);
   --step-h2: clamp(36px, 5.5vw, 72px);
@@ -26,11 +21,4 @@
   --text: var(--dark-text);
   --accent: var(--dark-accent);
   --muted: var(--dark-muted);
-}
-
-[data-theme='light'] {
-  --bg: var(--light-bg);
-  --text: var(--light-text);
-  --accent: var(--light-accent);
-  --muted: var(--light-muted);
 }
