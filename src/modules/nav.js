@@ -31,4 +31,18 @@ export function initNav() {
     const el = document.getElementById(id);
     if (el) observer.observe(el);
   });
+
+  // side-nav se ne prikazuje u hero-u — ulazi tek posle skrola
+  const nav = document.querySelector('.side-nav');
+  const hero = document.getElementById('hero');
+  if (nav && hero) {
+    const toggle = () => {
+      nav.classList.toggle(
+        'is-visible',
+        window.scrollY > hero.offsetHeight * 0.5,
+      );
+    };
+    toggle();
+    window.addEventListener('scroll', toggle, { passive: true });
+  }
 }
