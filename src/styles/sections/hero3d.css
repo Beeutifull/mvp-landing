@@ -1,0 +1,17 @@
+/* mobile/reduced-motion fallback: stilizovani CSS "terminal" umesto WebGL-a */
+#hero-3d.is-static {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: #0a0a0a;
+  box-shadow: 0 0 80px rgba(189, 255, 0, 0.18);
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--dark-accent);
+  aspect-ratio: 4 / 3;
+}
+
+#hero-3d.is-static::before {
+  content: '$ npm run deploy\A \2713 typecheck\A \2713 lint\A \2713 tests (142 passed)\A \2192 live at prod.your-mvp.com';
+  white-space: pre;
+}
