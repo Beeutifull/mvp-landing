@@ -37,11 +37,15 @@ function configureScene(viewer) {
       });
 
     const sphere = objects.find((o) => o.name === 'Sphere');
-    const hero = document.getElementById('hero');
-    if (!sphere || !hero) return;
+    const frame = document.querySelector('.video-frame');
+    if (!sphere || !frame) return;
 
+    // prag izmeren sa korisnikom (14.07.2026): orb se pali kad vrh Loom
+    // frejma pređe iznad 25% visine viewporta (frame tada prekriva orb pa
+    // se vidi samo grain bleed) i ostaje upaljen nadole
     const update = () => {
-      sphere.visible = window.scrollY > hero.offsetHeight * 0.6;
+      sphere.visible =
+        frame.getBoundingClientRect().top < window.innerHeight * 0.25;
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
