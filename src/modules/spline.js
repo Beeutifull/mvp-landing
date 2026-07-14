@@ -135,7 +135,7 @@ export function initSpline() {
           // originalni ugao kamere se NE dira (pomeranje otkriva bočne
           // krajeve staklenih traka); jedino zoom-out da cela formacija
           // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
-          app.setZoom(0.36);
+          app.setZoom(0.42);
           // bez globalnog mouse trackinga — kadar identičan za sve posete
           if (app.setGlobalEvents) app.setGlobalEvents(false);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
