@@ -27,9 +27,6 @@
   width: 100%;
   height: 100%;
   /* hue-rotate: narandžasta → lime; contrast+brightness utapaju sivi
-     odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle;
-     translateX pomera kadar ulevo bez diranja scene (dublji pan kamere
-     bi otkrio bočne krajeve staklenih traka) */
+     odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle */
   filter: hue-rotate(70deg) saturate(1.2) contrast(1.65) brightness(0.78);
-  transform: translateX(-7%);
 }

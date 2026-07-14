@@ -132,14 +132,10 @@ export function initSpline() {
             .forEach((o) => {
               o.visible = false;
             });
-          // kadar kalibrisan sa korisnikom (15.07.2026, druga runda):
-          // krupnije pruge kao na demou, vidljivi krajevi, margina zdesna
-          // — pan kamere + zoom (objekti se ne diraju jer je Sphere animiran)
-          if (app._camera) {
-            app._camera.position.x = 760;
-            app._camera.position.y = 880;
-          }
-          app.setZoom(0.6);
+          // originalni ugao kamere se NE dira (pomeranje otkriva bočne
+          // krajeve staklenih traka); jedino zoom-out da cela formacija
+          // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
+          app.setZoom(0.36);
           // bez globalnog mouse trackinga — kadar identičan za sve posete
           if (app.setGlobalEvents) app.setGlobalEvents(false);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
