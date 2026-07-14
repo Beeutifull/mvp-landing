@@ -1,0 +1,44 @@
+.cursor {
+  position: fixed;
+  top: -22px;
+  left: -22px;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 100;
+  mix-blend-mode: difference;
+}
+
+.cursor::before,
+.cursor::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #fff;
+}
+
+.cursor::before {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+
+.cursor::after {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+}
+
+.cursor-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #bdff00;
+  transform: translate(-50%, -50%);
+}

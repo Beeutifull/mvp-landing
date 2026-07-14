@@ -13,6 +13,13 @@ import './styles/sections/about.css';
 import './styles/sections/faq.css';
 import './styles/sections/final-cta.css';
 import './styles/chrome.css';
+import './styles/cursor.css';
 import { initNav } from './modules/nav.js';
+import { initMotion } from './modules/motion.js';
+import { initReveals } from './modules/reveal.js';
+import { initCursor } from './modules/cursor.js';
 
 initNav();
+initMotion();
+initReveals();
+initCursor();
