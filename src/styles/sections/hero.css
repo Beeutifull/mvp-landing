@@ -10,6 +10,8 @@
   gap: var(--space-gutter);
   align-items: center;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .hero-copy h1 {
