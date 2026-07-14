@@ -47,40 +47,61 @@ function configureScene(viewer) {
     //   (frame tada prekriva orb pa se vidi samo grain bleed), ostaje nadole
     // - osvetljeni backdrop (Rectangle, spotlight "pod" iz hero-a) se gasi
     //   čim se izađe iz hero-a — međuprostor pre orba je potpuno taman
-    // Umesto naglog pali/gasi, oba objekta se skaliraju ka cilju (lerp) pa
-    // svetlo i grain postepeno izranjaju/nestaju.
-    const fades = [
-      {
-        obj: sphere,
-        test: () =>
-          frame.getBoundingClientRect().top < window.innerHeight * 0.25,
-      },
-      backdrop && {
-        obj: backdrop,
-        test: () => window.scrollY < hero.offsetHeight * 0.5,
-      },
-    ]
-      .filter(Boolean)
-      .map((f) => ({
-        ...f,
-        base: { x: f.obj.scale.x, y: f.obj.scale.y, z: f.obj.scale.z },
-        current: f.test() ? 1 : 0,
-      }));
+    //
+    // Orb: od trigger momenta kreće VREMENSKI fade-in (1.2s ease-out) —
+    // dešava se iza frejma pa se vidi samo kako bleed mekano izrasta.
+    // Nagore preko praga: trenutno gašenje (orb je tada iza frejma, pa se
+    // ne vidi) — nema zaostale kugle u praznom prostoru.
+    const orbBase = { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z };
+    const FADE_MS = 1200;
+    let orbOn = false;
+    let fadeStart = 0;
 
-    const EASE = 0.06;
-    const tick = () => {
-      for (const f of fades) {
-        const target = f.test() ? 1 : 0;
-        f.current += (target - f.current) * EASE;
-        const k = Math.max(f.current, 0.0001);
-        f.obj.scale.x = f.base.x * k;
-        f.obj.scale.y = f.base.y * k;
-        f.obj.scale.z = f.base.z * k;
-        f.obj.visible = f.current > 0.01;
+    const setOrbScale = (k) => {
+      const s = Math.max(k, 0.0001);
+      sphere.scale.x = orbBase.x * s;
+      sphere.scale.y = orbBase.y * s;
+      sphere.scale.z = orbBase.z * s;
+      sphere.visible = k > 0.01;
+    };
+
+    // backdrop zadržava blagi lerp (njegov glow u hero-u lepo bledi)
+    let backdropCurrent = 1;
+    const backdropBase = backdrop
+      ? { x: backdrop.scale.x, y: backdrop.scale.y, z: backdrop.scale.z }
+      : null;
+
+    const tick = (now) => {
+      const shouldShow =
+        frame.getBoundingClientRect().top < window.innerHeight * 0.25;
+
+      if (shouldShow && !orbOn) {
+        orbOn = true;
+        fadeStart = now;
+      } else if (!shouldShow && orbOn) {
+        orbOn = false;
+        setOrbScale(0);
       }
+
+      if (orbOn) {
+        const t = Math.min((now - fadeStart) / FADE_MS, 1);
+        setOrbScale(1 - Math.pow(1 - t, 3)); // ease-out cubic
+      }
+
+      if (backdrop) {
+        const target = window.scrollY < hero.offsetHeight * 0.5 ? 1 : 0;
+        backdropCurrent += (target - backdropCurrent) * 0.08;
+        const k = Math.max(backdropCurrent, 0.0001);
+        backdrop.scale.x = backdropBase.x * k;
+        backdrop.scale.y = backdropBase.y * k;
+        backdrop.scale.z = backdropBase.z * k;
+        backdrop.visible = backdropCurrent > 0.01;
+      }
+
       requestAnimationFrame(tick);
     };
-    tick();
+    setOrbScale(0);
+    requestAnimationFrame(tick);
   };
   viewer.addEventListener('load-complete', setup, { once: true });
   // fallback ako je event već prošao pre attach-a
