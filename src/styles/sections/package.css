@@ -1,0 +1,69 @@
+#package h2 {
+  font-size: var(--step-h2);
+  margin: 24px 0 56px;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid rgba(10, 10, 10, 0.12);
+  border-radius: 12px;
+  padding: 28px;
+  background: #fff;
+}
+
+.card h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.ci-terminal {
+  background: #0a0a0a;
+  color: #767676;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.ci-line {
+  opacity: 0.25;
+}
+
+.ci-line.is-done {
+  opacity: 1;
+  color: var(--dark-accent);
+}
+
+.not-included {
+  margin-top: 48px;
+  border-left: 2px solid var(--accent);
+  padding-left: 24px;
+}
+
+.not-included ul {
+  list-style: none;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.addons {
+  margin-top: 32px;
+  color: var(--muted);
+}
+
+@media (max-width: 1023px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,41 @@
+.faq-list {
+  margin-top: 40px;
+  max-width: 860px;
+}
+
+.faq-item {
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+}
+
+.faq-q {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  padding: 24px 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.faq-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.faq-a {
+  overflow: hidden;
+  height: 0;
+}
+
+.faq-a p {
+  padding-bottom: 24px;
+  color: var(--muted);
+  max-width: 60ch;
+}

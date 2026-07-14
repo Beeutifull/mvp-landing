@@ -1,0 +1,49 @@
+#process h2 {
+  font-size: var(--step-h2);
+  margin: 24px 0 64px;
+}
+
+.timeline {
+  position: relative;
+}
+
+#process-svg {
+  width: 100%;
+  height: 80px;
+}
+
+.timeline-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: none;
+}
+
+.timeline-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  list-style: none;
+  color: var(--muted);
+}
+
+.timeline-marker::before {
+  content: '\25C7'; /* ◇ */
+  display: block;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.timeline-marker.is-lit {
+  color: var(--text);
+}
+
+.timeline-marker.is-lit::before {
+  content: '\25C6'; /* ◆ */
+  color: var(--accent);
+}
+
+@media (max-width: 1023px) {
+  .timeline-steps {
+    grid-template-columns: 1fr;
+  }
+}

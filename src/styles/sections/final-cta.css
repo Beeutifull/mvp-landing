@@ -1,0 +1,49 @@
+#final-cta {
+  text-align: center;
+  padding-top: 0;
+}
+
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 32px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: var(--space-section);
+}
+
+.marquee-track {
+  display: inline-flex;
+  font-size: var(--step-h2);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--accent);
+  will-change: transform;
+}
+
+.cta-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.cta-inner h2 {
+  font-size: var(--step-h2);
+  max-width: 18ch;
+  margin: 0 auto 40px;
+}
+
+.calendly-slot {
+  margin: 48px auto 0;
+  max-width: 720px;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.cta-fallback {
+  margin-top: 40px;
+  color: var(--muted);
+  font-size: 16px;
+}

@@ -1,0 +1,12 @@
+#problem .problem-line {
+  font-size: var(--step-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  max-width: 24ch;
+  margin-top: 40px;
+}
+
+#problem .problem-line:nth-child(3) {
+  color: var(--accent);
+}
