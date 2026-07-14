@@ -36,5 +36,5 @@
      odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle;
      translate pozicionira formaciju (kamera se ne dira) */
   filter: hue-rotate(70deg) saturate(1.25) contrast(1.85) brightness(0.72);
-  transform: translate(-50px, calc(10% + 75px));
+  transform: translate(-150px, calc(10% + 150px));
 }
