@@ -12,3 +12,7 @@ import './styles/sections/comparison.css';
 import './styles/sections/about.css';
 import './styles/sections/faq.css';
 import './styles/sections/final-cta.css';
+import './styles/chrome.css';
+import { initNav } from './modules/nav.js';
+
+initNav();
