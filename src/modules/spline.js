@@ -16,6 +16,21 @@ function mountViewer(container, url) {
   return viewer;
 }
 
+// u bg sceni krijemo dijamant (root grupa "Group" sa Top/Bottom polovinama);
+// grain je post-processing pa ostaje. _spline je interni API viewera —
+// verzija je zakucana u package.json, pa je pristup stabilan.
+function hideDiamond(viewer) {
+  const hide = () => {
+    const app = viewer._spline;
+    if (!app || !app.getAllObjects) return;
+    const diamond = app.getAllObjects().find((o) => o.name === 'Group');
+    if (diamond) diamond.visible = false;
+  };
+  viewer.addEventListener('load-complete', hide, { once: true });
+  // fallback ako je event već prošao pre attach-a
+  setTimeout(hide, 4000);
+}
+
 export function initSpline() {
   if (prefersReducedMotion || !isDesktop) {
     document.documentElement.classList.add('no-spline');
@@ -28,7 +43,7 @@ export function initSpline() {
       await import('@splinetool/viewer');
 
       const bg = document.querySelector('.bg-spline');
-      if (bg) mountViewer(bg, BG_SCENE);
+      if (bg) hideDiamond(mountViewer(bg, BG_SCENE));
 
       const hero = document.getElementById('hero-spline');
       if (hero && HERO_SCENE) mountViewer(hero, HERO_SCENE);
