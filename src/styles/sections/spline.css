@@ -1,0 +1,27 @@
+/* fiksna Spline pozadina — grain + glow scena iza celog sadržaja */
+.bg-spline {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg-spline spline-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* hero Spline embed (Retrofuturism remix) — hue-rotate prebacuje
+   narandžastu scenu u naš lime spektar */
+#hero-spline {
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+#hero-spline spline-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: hue-rotate(52deg) saturate(1.05);
+}
