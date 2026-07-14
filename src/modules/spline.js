@@ -37,15 +37,22 @@ function configureScene(viewer) {
       });
 
     const sphere = objects.find((o) => o.name === 'Sphere');
+    const backdrop = objects.find((o) => o.name === 'Rectangle');
     const frame = document.querySelector('.video-frame');
-    if (!sphere || !frame) return;
+    const hero = document.getElementById('hero');
+    if (!sphere || !frame || !hero) return;
 
-    // prag izmeren sa korisnikom (14.07.2026): orb se pali kad vrh Loom
-    // frejma pređe iznad 25% visine viewporta (frame tada prekriva orb pa
-    // se vidi samo grain bleed) i ostaje upaljen nadole
+    // pragovi izmereni sa korisnikom (14.07.2026):
+    // - orb se pali kad vrh Loom frejma pređe iznad 25% visine viewporta
+    //   (frame tada prekriva orb pa se vidi samo grain bleed), ostaje nadole
+    // - osvetljeni backdrop (Rectangle, spotlight "pod" iz hero-a) se gasi
+    //   čim se izađe iz hero-a — međuprostor pre orba je potpuno taman
     const update = () => {
       sphere.visible =
         frame.getBoundingClientRect().top < window.innerHeight * 0.25;
+      if (backdrop) {
+        backdrop.visible = window.scrollY < hero.offsetHeight * 0.5;
+      }
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
