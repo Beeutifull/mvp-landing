@@ -132,14 +132,14 @@ export function initSpline() {
             .forEach((o) => {
               o.visible = false;
             });
-          // kadar kalibrisan sa korisnikom (15.07.2026): cela formacija
-          // pruga vidljiva na desnoj polovini hero-a — pan kamere +
-          // zoom-out (objekti se ne diraju jer je Sphere animiran)
+          // kadar kalibrisan sa korisnikom (15.07.2026, druga runda):
+          // krupnije pruge kao na demou, vidljivi krajevi, margina zdesna
+          // — pan kamere + zoom (objekti se ne diraju jer je Sphere animiran)
           if (app._camera) {
-            app._camera.position.x = -44;
-            app._camera.position.y = 748;
+            app._camera.position.x = 760;
+            app._camera.position.y = 880;
           }
-          app.setZoom(0.53);
+          app.setZoom(0.6);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
           if (logo) logo.remove();
         });
