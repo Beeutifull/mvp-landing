@@ -1,0 +1,80 @@
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-gutter);
+  align-items: center;
+  width: 100%;
+}
+
+.hero-copy h1 {
+  font-size: var(--step-h1);
+  margin: 24px 0;
+}
+
+.hero-sub {
+  max-width: 48ch;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.hero-trust {
+  color: var(--accent);
+  margin-bottom: 40px;
+}
+
+.btn-cta {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: #050505;
+  background: var(--accent);
+  padding: 18px 36px;
+  border-radius: 4px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 32px rgba(189, 255, 0, 0.45);
+}
+
+#hero-3d {
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+/* grainy lime glow sa ivica — signature element #4 */
+.glow-edges::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 0% 50%, rgba(189, 255, 0, 0.16), transparent 70%),
+    radial-gradient(50% 35% at 100% 20%, rgba(189, 255, 0, 0.1), transparent 70%);
+}
+
+.glow-edges::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+@media (max-width: 1023px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
