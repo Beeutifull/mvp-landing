@@ -30,23 +30,23 @@ function configureScene(viewer) {
     done = true;
 
     const objects = app.getAllObjects();
+    // latice dijamanta + osvetljeni backdrop (spotlight "pod") — trajno ugašeni
     objects
-      .filter((o) => o.name === 'Top' || o.name === 'Bottom')
+      .filter(
+        (o) =>
+          o.name === 'Top' || o.name === 'Bottom' || o.name === 'Rectangle',
+      )
       .forEach((o) => {
         o.visible = false;
       });
 
     const sphere = objects.find((o) => o.name === 'Sphere');
-    const backdrop = objects.find((o) => o.name === 'Rectangle');
     const frame = document.querySelector('.video-frame');
-    const hero = document.getElementById('hero');
-    if (!sphere || !frame || !hero) return;
+    if (!sphere || !frame) return;
 
-    // pragovi izmereni sa korisnikom (14.07.2026):
-    // - orb se pali kad vrh Loom frejma pređe iznad 25% visine viewporta
-    //   (frame tada prekriva orb pa se vidi samo grain bleed), ostaje nadole
-    // - osvetljeni backdrop (Rectangle, spotlight "pod" iz hero-a) se gasi
-    //   čim se izađe iz hero-a — međuprostor pre orba je potpuno taman
+    // prag izmeren sa korisnikom (14.07.2026): orb se pali kad vrh Loom
+    // frejma pređe iznad 25% visine viewporta (frame tada prekriva orb pa
+    // se vidi samo grain bleed), ostaje nadole.
     //
     // Orb: od trigger momenta kreće VREMENSKI fade-in (1.2s ease-out) —
     // dešava se iza frejma pa se vidi samo kako bleed mekano izrasta.
@@ -65,12 +65,6 @@ function configureScene(viewer) {
       sphere.visible = k > 0.01;
     };
 
-    // backdrop zadržava blagi lerp (njegov glow u hero-u lepo bledi)
-    let backdropCurrent = 1;
-    const backdropBase = backdrop
-      ? { x: backdrop.scale.x, y: backdrop.scale.y, z: backdrop.scale.z }
-      : null;
-
     const tick = (now) => {
       const shouldShow =
         frame.getBoundingClientRect().top < window.innerHeight * 0.25;
@@ -86,16 +80,6 @@ function configureScene(viewer) {
       if (orbOn) {
         const t = Math.min((now - fadeStart) / FADE_MS, 1);
         setOrbScale(1 - Math.pow(1 - t, 3)); // ease-out cubic
-      }
-
-      if (backdrop) {
-        const target = window.scrollY < hero.offsetHeight * 0.5 ? 1 : 0;
-        backdropCurrent += (target - backdropCurrent) * 0.08;
-        const k = Math.max(backdropCurrent, 0.0001);
-        backdrop.scale.x = backdropBase.x * k;
-        backdrop.scale.y = backdropBase.y * k;
-        backdrop.scale.z = backdropBase.z * k;
-        backdrop.visible = backdropCurrent > 0.01;
       }
 
       requestAnimationFrame(tick);
