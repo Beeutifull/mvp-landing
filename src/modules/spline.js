@@ -140,6 +140,8 @@ export function initSpline() {
             app._camera.position.y = 880;
           }
           app.setZoom(0.6);
+          // bez globalnog mouse trackinga — kadar identičan za sve posete
+          if (app.setGlobalEvents) app.setGlobalEvents(false);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
           if (logo) logo.remove();
         });
