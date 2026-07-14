@@ -21,6 +21,8 @@ import { initCursor } from './modules/cursor.js';
 import { initTimeline } from './modules/timeline.js';
 import { initCiCard } from './modules/ci-card.js';
 import { initTilt } from './modules/tilt.js';
+import { initMarquee } from './modules/marquee.js';
+import { initFaq } from './modules/faq.js';
 
 initNav();
 initMotion();
@@ -29,3 +31,5 @@ initCursor();
 initTimeline();
 initCiCard();
 initTilt();
+initMarquee();
+initFaq();
