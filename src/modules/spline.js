@@ -16,19 +16,39 @@ function mountViewer(container, url) {
   return viewer;
 }
 
-// u bg sceni krijemo dijamant (root grupa "Group" sa Top/Bottom polovinama);
-// grain je post-processing pa ostaje. _spline je interni API viewera —
+// u bg sceni krijemo staklaste latice dijamanta (Top/Bottom grupe), a jezgro
+// (Sphere) ostavljamo ŽIVO jer njegovo svetlo hrani grain — samo ga krijemo
+// dok je korisnik u hero sekciji, pa ga palimo dalje niz stranicu.
+// grain je post-processing pa ostaje uvek. _spline je interni API viewera —
 // verzija je zakucana u package.json, pa je pristup stabilan.
-function hideDiamond(viewer) {
-  const hide = () => {
+function configureScene(viewer) {
+  let done = false;
+  const setup = () => {
+    if (done) return;
     const app = viewer._spline;
     if (!app || !app.getAllObjects) return;
-    const diamond = app.getAllObjects().find((o) => o.name === 'Group');
-    if (diamond) diamond.visible = false;
+    done = true;
+
+    const objects = app.getAllObjects();
+    objects
+      .filter((o) => o.name === 'Top' || o.name === 'Bottom')
+      .forEach((o) => {
+        o.visible = false;
+      });
+
+    const sphere = objects.find((o) => o.name === 'Sphere');
+    const hero = document.getElementById('hero');
+    if (!sphere || !hero) return;
+
+    const update = () => {
+      sphere.visible = window.scrollY > hero.offsetHeight * 0.6;
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
   };
-  viewer.addEventListener('load-complete', hide, { once: true });
+  viewer.addEventListener('load-complete', setup, { once: true });
   // fallback ako je event već prošao pre attach-a
-  setTimeout(hide, 4000);
+  setTimeout(setup, 4000);
 }
 
 export function initSpline() {
@@ -43,7 +63,7 @@ export function initSpline() {
       await import('@splinetool/viewer');
 
       const bg = document.querySelector('.bg-spline');
-      if (bg) hideDiamond(mountViewer(bg, BG_SCENE));
+      if (bg) configureScene(mountViewer(bg, BG_SCENE));
 
       const hero = document.getElementById('hero-spline');
       if (hero && HERO_SCENE) mountViewer(hero, HERO_SCENE);
