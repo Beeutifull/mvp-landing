@@ -114,17 +114,24 @@ export function initSpline() {
         const trim = () => {
           const app = hv._spline;
           if (app && app.getAllObjects) {
-            // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u
+            // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
+            // Cube je sivi backdrop panel iza pruga — ne treba nam
             app
               .getAllObjects()
               .filter((o) =>
-                ['Tittle', 'Body', 'CTA container'].includes(o.name),
+                ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
               )
               .forEach((o) => {
                 o.visible = false;
               });
-            // izmereno vizuelno: pruge ulaze dublje u kadar (kao referenca)
-            app.setZoom(0.72);
+            // kadar kalibrisan sa korisnikom (15.07.2026): cela formacija
+            // pruga vidljiva na desnoj polovini hero-a — pan kamere +
+            // zoom-out (objekti se ne diraju jer je Sphere animiran)
+            if (app._camera) {
+              app._camera.position.x = -44;
+              app._camera.position.y = 748;
+            }
+            app.setZoom(0.53);
           }
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
           if (logo) logo.remove();
