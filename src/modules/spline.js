@@ -5,8 +5,8 @@
 import { prefersReducedMotion, isDesktop } from './motion.js';
 
 const BG_SCENE = 'https://prod.spline.design/kSAf3vOQ6vxw0iYz/scene.splinecode';
-// [PLACEHOLDER] zameni kada korisnik izveze svoj remix Retrofuturism scene:
-const HERO_SCENE = '';
+// Retrofuturism remix (CC0) — korisnikov javni export, self-hosted lokalno
+const HERO_SCENE = '/retro-hero.splinecode';
 
 function mountViewer(container, url) {
   const viewer = document.createElement('spline-viewer');
@@ -107,7 +107,31 @@ export function initSpline() {
       if (bg) configureScene(mountViewer(bg, BG_SCENE));
 
       const hero = document.getElementById('hero-spline');
-      if (hero && HERO_SCENE) mountViewer(hero, HERO_SCENE);
+      if (hero && HERO_SCENE) {
+        const hv = mountViewer(hero, HERO_SCENE);
+        // scena ne sme da prekrije hero copy neprozirnom pozadinom
+        hv.setAttribute('background', 'rgba(0,0,0,0)');
+        const trim = () => {
+          const app = hv._spline;
+          if (app && app.getAllObjects) {
+            // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u
+            app
+              .getAllObjects()
+              .filter((o) =>
+                ['Tittle', 'Body', 'CTA container'].includes(o.name),
+              )
+              .forEach((o) => {
+                o.visible = false;
+              });
+            // izmereno vizuelno: pruge ulaze dublje u kadar (kao referenca)
+            app.setZoom(0.72);
+          }
+          const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
+          if (logo) logo.remove();
+        };
+        hv.addEventListener('load-complete', trim, { once: true });
+        setTimeout(trim, 4000);
+      }
     },
     { once: true },
   );

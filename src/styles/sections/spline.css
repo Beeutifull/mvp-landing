@@ -12,16 +12,19 @@
   height: 100%;
 }
 
-/* hero Spline embed (Retrofuturism remix) — hue-rotate prebacuje
-   narandžastu scenu u naš lime spektar */
+/* hero Spline embed (Retrofuturism remix) — scena se prostire preko celog
+   hero-a kao na originalu (tekst objekti scene su sakriveni kroz JS), pruge
+   prirodno sedaju gore-desno; hue-rotate prebacuje narandžastu u naš lime */
 #hero-spline {
-  aspect-ratio: 1;
-  width: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
 #hero-spline spline-viewer {
   display: block;
   width: 100%;
   height: 100%;
-  filter: hue-rotate(52deg) saturate(1.05);
+  filter: hue-rotate(70deg) saturate(1.15);
 }
