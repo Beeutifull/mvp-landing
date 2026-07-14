@@ -1,9 +1,9 @@
 .cursor {
   position: fixed;
-  top: -22px;
-  left: -22px;
-  width: 44px;
-  height: 44px;
+  top: -26px;
+  left: -26px;
+  width: 52px;
+  height: 52px;
   pointer-events: none;
   z-index: 100;
   mix-blend-mode: difference;
@@ -36,8 +36,8 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   /* bela + difference = čista inverzija na obe teme
      (lime bi difference pretvorio u ljubičastu na svetlom) */

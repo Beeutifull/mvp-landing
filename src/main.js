@@ -24,6 +24,16 @@ import { initCiCard } from './modules/ci-card.js';
 import { initTilt } from './modules/tilt.js';
 import { initMarquee } from './modules/marquee.js';
 import { initFaq } from './modules/faq.js';
+import { initBackground } from './modules/background.js';
+
+// WebGL pozadina se diže odmah — ona JE izgled stranice
+const bgCanvas = document.querySelector('.bg-canvas');
+if (bgCanvas) {
+  const ok = initBackground(bgCanvas, {
+    animate: !prefersReducedMotion && isDesktop,
+  });
+  if (!ok) document.documentElement.classList.add('no-webgl');
+}
 
 initNav();
 initMotion();
