@@ -43,6 +43,12 @@ function whenSceneReady(viewer, fn) {
 // verzija je zakucana u package.json, pa je pristup stabilan.
 function configureScene(viewer) {
   whenSceneReady(viewer, (app) => {
+    // scena ima ugrađenu scroll choreografiju (zumira orb dok se
+    // skroluje) — tempirana je za flammini sadržaj, kod nas orb naraste
+    // preko cele stranice. Gasimo globalne evente: grain zadržava svoje
+    // unutrašnje kretanje, ali pozadina više ne reaguje na scroll/miš.
+    if (app.setGlobalEvents) app.setGlobalEvents(false);
+
     const objects = app.getAllObjects();
     // latice dijamanta + osvetljeni backdrop (spotlight "pod") — trajno ugašeni
     objects
@@ -55,47 +61,34 @@ function configureScene(viewer) {
       });
 
     const sphere = objects.find((o) => o.name === 'Sphere');
-    const frame = document.querySelector('.video-frame');
-    if (!sphere || !frame) return;
+    const heroSection = document.getElementById('hero');
+    if (!sphere || !heroSection) return;
 
-    // prag izmeren sa korisnikom (14.07.2026): orb se pali kad vrh Loom
-    // frejma pređe iznad 25% visine viewporta (frame tada prekriva orb pa
-    // se vidi samo grain bleed), ostaje nadole.
-    //
-    // Orb: od trigger momenta kreće VREMENSKI fade-in (1.2s ease-out) —
-    // dešava se iza frejma pa se vidi samo kako bleed mekano izrasta.
-    // Nagore preko praga: trenutno gašenje (orb je tada iza frejma, pa se
-    // ne vidi) — nema zaostale kugle u praznom prostoru.
+    // grain/glow je STALNA pozadina ispod hero-a — pali se čim korisnik
+    // napusti hero (isti prag kao side-nav) i ostaje do dna stranice,
+    // pa sekcije ne "trepću" između crne i osvetljene pozadine.
+    // Eksponencijalno glađenje daje mekan fade u OBA smera (nema
+    // trenutnog paljenja/gašenja), tau ~400ms.
     const orbBase = { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z };
-    const FADE_MS = 1200;
-    let orbOn = false;
-    let fadeStart = 0;
+    const TAU_MS = 400;
+    let k = 0;
+    let last = performance.now();
 
-    const setOrbScale = (k) => {
-      const s = Math.max(k, 0.0001);
+    const setOrbScale = (v) => {
+      const s = Math.max(v, 0.0001);
       sphere.scale.x = orbBase.x * s;
       sphere.scale.y = orbBase.y * s;
       sphere.scale.z = orbBase.z * s;
-      sphere.visible = k > 0.01;
+      sphere.visible = v > 0.01;
     };
 
     const tick = (now) => {
-      const shouldShow =
-        frame.getBoundingClientRect().top < window.innerHeight * 0.25;
-
-      if (shouldShow && !orbOn) {
-        orbOn = true;
-        fadeStart = now;
-      } else if (!shouldShow && orbOn) {
-        orbOn = false;
-        setOrbScale(0);
-      }
-
-      if (orbOn) {
-        const t = Math.min((now - fadeStart) / FADE_MS, 1);
-        setOrbScale(1 - Math.pow(1 - t, 3)); // ease-out cubic
-      }
-
+      const target =
+        window.scrollY > heroSection.offsetHeight * 0.5 ? 1 : 0;
+      const dt = now - last;
+      last = now;
+      k += (target - k) * (1 - Math.exp(-dt / TAU_MS));
+      setOrbScale(k < 0.005 ? 0 : k);
       requestAnimationFrame(tick);
     };
     setOrbScale(0);
