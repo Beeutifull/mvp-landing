@@ -28,7 +28,8 @@
 
 .hero-sub {
   max-width: 52ch;
-  font-size: calc(var(--step-body) * 1.08);
+  font-size: calc(var(--step-body) * 0.95);
+  font-weight: 300;
   color: var(--muted);
   margin-bottom: 20px;
 }
