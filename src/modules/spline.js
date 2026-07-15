@@ -168,8 +168,9 @@ export function initSpline() {
         };
 
         if (window.location.hash === '#debug-intro') {
-          // ručni okidač iz konzole radi vizuelne verifikacije intro-a
+          // ručni okidač + app instanca iz konzole radi verifikacije intro-a
           window.__heroReveal = reveal;
+          window.__heroApp = app;
         } else {
           requestAnimationFrame(reveal);
         }
