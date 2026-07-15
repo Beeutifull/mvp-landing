@@ -19,6 +19,15 @@ const CARD_SCENES = [
     zoom: 0.65,
   },
   {
+    // "zvezda" od glossy cilindara (Group 2 iz scene; Cube/Sphere okolina
+    // se gasi) — crno telo, sivi odsjaji koje sepia+hue farba u lime
+    sel: '[data-scene="gears"]',
+    url: '/card-gears.splinecode',
+    hide: ['Cube', 'Sphere'],
+    filter: 'sepia(1) saturate(3.2) hue-rotate(55deg) brightness(1.35)',
+    zoom: 0.55,
+  },
+  {
     sel: '[data-scene="orb"]',
     url: '/card-orb.splinecode',
     hide: [],
@@ -242,10 +251,14 @@ export function initSpline() {
             slot.appendChild(canvas);
             const app = new CardApp(canvas);
             await app.load(cfg.url);
-            cfg.hide.forEach((n) => {
-              const o = app.getAllObjects().find((x) => x.name === n);
-              if (o) o.visible = false;
-            });
+            // gasi SVE objekte datog imena (scene znaju da imaju više
+            // objekata istog imena, npr. 2x Cube + 5x Sphere)
+            app
+              .getAllObjects()
+              .filter((o) => cfg.hide.includes(o.name))
+              .forEach((o) => {
+                o.visible = false;
+              });
             if (cfg.zoom) app.setZoom(cfg.zoom);
             if (app.setGlobalEvents) app.setGlobalEvents(false);
             app.setBackgroundColor('rgba(0,0,0,0)');
