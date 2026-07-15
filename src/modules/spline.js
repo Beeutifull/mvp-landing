@@ -119,66 +119,60 @@ export function initSpline() {
 
       const hero = document.getElementById('hero-spline');
       if (hero && HERO_SCENE) {
-        const hv = mountViewer(hero, HERO_SCENE);
-        // scena ne sme da prekrije hero copy neprozirnom pozadinom
-        hv.setAttribute('background', 'rgba(0,0,0,0)');
-        whenSceneReady(hv, (app) => {
-          // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
-          // Cube je sivi backdrop panel iza pruga — ne treba nam
-          app
-            .getAllObjects()
-            .filter((o) =>
-              ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
-            )
-            .forEach((o) => {
-              o.visible = false;
-            });
-          // originalni ugao kamere se NE dira (pomeranje otkriva bočne
-          // krajeve staklenih traka); jedino zoom-out da cela formacija
-          // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
-          app.setZoom(0.42);
-          // bez globalnog mouse trackinga — kadar identičan za sve posete
-          if (app.setGlobalEvents) app.setGlobalEvents(false);
-          const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
-          if (logo) logo.remove();
+        // hero NE koristi <spline-viewer> nego runtime direktno: kod
+        // viewera se timeline pokreće tokom učitavanja i intro odigra
+        // pre nego što je _spline uopšte dostupan. Sa runtime-om MI
+        // posedujemo load promise — stop() u istom tick-u po load-u
+        // zamrzava scenu pre prvog renderovanog frejma (faza ~0), pa
+        // play() na reveal pušta PRAVI intro scene pred posetiocem.
+        // rAF se suspenduje tokom load-a: runtime pokreće render petlju
+        // (i time animacioni sat) još u toku učitavanja — bez ovoga intro
+        // odigra pre nego što load() resolve-uje. Sat je frame-delta
+        // (ne wall-clock), pa bez otkucanih frejmova faza ostaje na t=0.
+        // Tuđi callbackovi (GSAP, bg scena) se baferuju i puštaju posle,
+        // inače bi im se petlje ugasile (rAF se ponovo naoružava svaki frejm).
+        const nativeRaf = window.requestAnimationFrame.bind(window);
+        const parked = [];
+        window.requestAnimationFrame = (cb) => parked.push(cb) && 0;
+        const { Application } = await import('@splinetool/runtime');
+        const canvas = document.createElement('canvas');
+        hero.appendChild(canvas);
+        const app = new Application(canvas);
+        await app.load(HERO_SCENE);
+        window.requestAnimationFrame = nativeRaf;
+        app.stop(); // pre flusha — parkiran runtime tick ne sme da pokrene sat
+        parked.forEach((cb) => nativeRaf(cb));
 
-          // INTRO (izmereno na sceni): jedino što se u njoj animira je
-          // Sphere — svetlo iza staklene ploče čijom refrakcijom nastaju
-          // pruge. Poziciju prepisuje animacija svaki frejm, ali scale NIJE
-          // animiran — svetlo krene od 0 i izraste do pune veličine, pa
-          // pruge organski "izrastu" kroz staklo (isti mehanizam kao na
-          // originalu, gde svetlo doleti u opseg petlje).
-          const sphere = app.getAllObjects().find((o) => o.name === 'Sphere');
-          const base = sphere
-            ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
-            : null;
-          const INTRO_MS = 1600;
-          const setLight = (k) => {
-            const s = Math.max(k, 0.0001);
-            sphere.scale.x = base.x * s;
-            sphere.scale.y = base.y * s;
-            sphere.scale.z = base.z * s;
-          };
-          const reveal = () => {
-            hero.classList.add('is-live');
-            if (!sphere) return;
-            const t0 = performance.now();
-            const grow = (now) => {
-              const t = Math.min((now - t0) / INTRO_MS, 1);
-              setLight(1 - Math.pow(1 - t, 3)); // ease-out cubic
-              if (t < 1) requestAnimationFrame(grow);
-            };
-            requestAnimationFrame(grow);
-          };
-          if (sphere) setLight(0);
+        // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
+        // Cube je sivi backdrop panel iza pruga — ne treba nam
+        app
+          .getAllObjects()
+          .filter((o) =>
+            ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
+          )
+          .forEach((o) => {
+            o.visible = false;
+          });
+        // originalni ugao kamere se NE dira (pomeranje otkriva bočne
+        // krajeve staklenih traka); jedino zoom-out da cela formacija
+        // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
+        app.setZoom(0.42);
+        // bez globalnog mouse trackinga — kadar identičan za sve posete
+        if (app.setGlobalEvents) app.setGlobalEvents(false);
+        app.setBackgroundColor('rgba(0,0,0,0)');
 
-          if (window.location.hash === '#debug-intro') {
-            // ručni okidač iz konzole radi vizuelne verifikacije intro-a
-            window.__heroReveal = reveal;
-            return;
-          }
+        // reveal: canvas se otkriva i tek TADA timeline kreće od početka
+        const reveal = () => {
+          hero.classList.add('is-live');
+          app.play();
+        };
+
+        if (window.location.hash === '#debug-intro') {
+          // ručni okidač iz konzole radi vizuelne verifikacije intro-a
+          window.__heroReveal = reveal;
+        } else {
           requestAnimationFrame(reveal);
-        });
+        }
       }
     },
     { once: true },
