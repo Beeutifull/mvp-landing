@@ -16,6 +16,7 @@ const CARD_SCENES = [
     url: '/card-ring.splinecode',
     hide: ['Text', 'Text 2', 'Text 3'],
     filter: 'sepia(1) saturate(2.6) hue-rotate(55deg) brightness(1.05)',
+    zoom: 0.8,
   },
   {
     sel: '[data-scene="orb"]',
@@ -242,6 +243,7 @@ export function initSpline() {
               const o = app.getAllObjects().find((x) => x.name === n);
               if (o) o.visible = false;
             });
+            if (cfg.zoom) app.setZoom(cfg.zoom);
             if (app.setGlobalEvents) app.setGlobalEvents(false);
             app.setBackgroundColor('rgba(0,0,0,0)');
             try {
