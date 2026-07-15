@@ -23,9 +23,12 @@ const CARD_SCENES = [
     url: '/card-orb.splinecode',
     hide: [],
     filter: 'hue-rotate(-125deg) saturate(1.3)',
+    zoom: 0.525,
     // kamera scene je objekat sa animacijom (pomeranje se vraća), pa se
-    // orb centrira CSS transformom canvasa — kadar, ne scena
-    transform: 'translateX(-22%) scale(1.55)',
+    // kadar sređuje CSS transformom canvasa: horizontalni flip (blob je
+    // apstraktan, ogledalo se ne vidi) prebacuje orb desno -> levo, uz
+    // pomak koji ga drži na levoj trećini a canvas preko celog slota
+    transform: 'translateX(22%) scale(-1.45, 1.45)',
   },
 ];
 
