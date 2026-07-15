@@ -38,12 +38,14 @@
   max-width: 10em;
 }
 
-/* masked reveal: svaka linija u svom "prozoru" (overflow hidden) —
-   tekst klizi odozdo u kadar, bez fade-a. Vertikalni padding + negativna
-   margina daju prostor descenderima (g, y, p) da ih maska ne seče. */
+/* masked reveal: svaka linija u svom "prozoru" — tekst klizi odozdo u
+   kadar, bez fade-a. Maska je clip-path (ne overflow!) jer promena
+   overflow-a menja margin-collapse geometriju i pomeri layout ~5px kad
+   se maske otvore na kraju. clip-path ne utiče na layout. Vertikalni
+   padding + negativna margina daju prostor descenderima (g, y, p). */
 .reveal-mask {
   display: block;
-  overflow: hidden;
+  clip-path: inset(0);
   padding: 0.12em 0;
   margin: -0.12em 0;
 }

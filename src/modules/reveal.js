@@ -22,8 +22,10 @@ export function initReveals() {
       delay: 0.35,
       stagger: 0.12,
       onComplete: () => {
+        // clip-path se skida (ne menja layout, za razliku od overflow-a)
+        // da maska ne seče hover glow CTA dugmeta
         document.querySelectorAll('#hero .reveal-mask').forEach((m) => {
-          m.style.overflow = 'visible';
+          m.style.clipPath = 'none';
         });
         if (cta) cta.style.transition = '';
       },
