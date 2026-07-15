@@ -4,17 +4,29 @@ import { prefersReducedMotion } from './motion.js';
 export function initReveals() {
   if (prefersReducedMotion) return;
 
-  // hero: čist fade-in kao na referenci (izmereno na flammini.design:
-  // bez pomeranja, opacity 0→1 za ~0.45s, ~0.4s delay), sa blagim
-  // staggerom naslov → subline → trust → CTA
-  const heroEls = document.querySelectorAll('#hero [data-reveal]');
-  if (heroEls.length) {
-    gsap.from(heroEls, {
-      opacity: 0,
-      duration: 0.45,
-      ease: 'power1.out',
-      delay: 0.4,
-      stagger: 0.15,
+  // hero: masked slide-up — linije klize odozdo u svoje "prozore"
+  // (overflow hidden maske), BEZ fade-a; stagger naslov → subline →
+  // trust → CTA. Posle animacije maske se otvaraju (overflow visible)
+  // da ne seku hover glow CTA dugmeta.
+  const heroLines = document.querySelectorAll('#hero .reveal-line');
+  if (heroLines.length) {
+    // CSS hover tranzicija na .btn-cta (transform) se tuče sa GSAP
+    // upisima i ostavi dugme zaglavljeno u sred slajda — gasi se dok
+    // intro traje, vraća po završetku
+    const cta = document.querySelector('#hero .btn-cta');
+    if (cta) cta.style.transition = 'none';
+    gsap.from(heroLines, {
+      yPercent: 130,
+      duration: 1.0,
+      ease: 'power4.out',
+      delay: 0.35,
+      stagger: 0.12,
+      onComplete: () => {
+        document.querySelectorAll('#hero .reveal-mask').forEach((m) => {
+          m.style.overflow = 'visible';
+        });
+        if (cta) cta.style.transition = '';
+      },
     });
   }
 

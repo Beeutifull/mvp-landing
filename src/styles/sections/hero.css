@@ -38,6 +38,28 @@
   max-width: 10em;
 }
 
+/* masked reveal: svaka linija u svom "prozoru" (overflow hidden) —
+   tekst klizi odozdo u kadar, bez fade-a. Vertikalni padding + negativna
+   margina daju prostor descenderima (g, y, p) da ih maska ne seče. */
+.reveal-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.12em 0;
+  margin: -0.12em 0;
+}
+
+.reveal-line {
+  display: block;
+}
+
+.cta-mask {
+  display: inline-block;
+}
+
+.cta-mask .btn-cta {
+  display: inline-block;
+}
+
 .hero-sub {
   max-width: 52ch;
   font-size: calc(var(--step-body) * 0.95);
