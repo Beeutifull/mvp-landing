@@ -8,6 +8,11 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   overflow: hidden;
+  /* cela grupa (label + h2 + frame + demo link) mora da stane u jedan
+     viewport: 16:9 telo se budžetira na 100vh minus ~400px za ostalo,
+     pa se širina izvodi iz te visine; na širokim ekranima to skraćuje
+     frame, na manjim ostaje pun container */
+  max-width: min(100%, calc((100vh - 430px) * 16 / 9));
 }
 
 .video-chrome {
