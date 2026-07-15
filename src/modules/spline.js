@@ -16,7 +16,7 @@ const CARD_SCENES = [
     url: '/card-ring.splinecode',
     hide: ['Text', 'Text 2', 'Text 3'],
     filter: 'sepia(1) saturate(2.6) hue-rotate(55deg) brightness(1.05)',
-    zoom: 0.8,
+    zoom: 0.65,
   },
   {
     sel: '[data-scene="orb"]',
