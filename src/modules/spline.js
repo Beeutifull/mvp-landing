@@ -25,8 +25,10 @@ const CARD_SCENES = [
     url: '/card-gears.splinecode',
     hide: ['Cube', 'Sphere'],
     filter: 'sepia(1) saturate(3.2) hue-rotate(55deg) brightness(1.35)',
-    zoom: 0.5,
-    transform: 'translateX(-3%)',
+    // scale 1.18 pokriva slot uprkos pomaku od -8% (bez njega desna
+    // ivica canvasa ulazi u kadar); zoom spušten da veličina ostane ista
+    zoom: 0.42,
+    transform: 'translateX(-8%) scale(1.18)',
   },
   {
     sel: '[data-scene="orb"]',
