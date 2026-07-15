@@ -70,7 +70,10 @@ function configureScene(viewer) {
     // setGlobalEvents je NE gasi. Kamera se zato svaki frejm drži u
     // krajnjem stanju: ambijentalni edge-glow na svim pozicijama.
     const cam = app._camera;
-    const CAM_END = { x: -5, y: 1350, z: -1, zoom: 7.0603 };
+    // y podignut sa izmerenih 1350: ortho kamera se time samo translira,
+    // pa silueta blob-a (koja se talasa) tone ispod donje ivice kadra i
+    // ne može da upadne kao "brdo" ni u najvišoj fazi morfovanja
+    const CAM_END = { x: -5, y: 1500, z: -1, zoom: 7.0603 };
     const pinCamera = () => {
       if (!cam) return;
       cam.position.x = CAM_END.x;
@@ -88,12 +91,15 @@ function configureScene(viewer) {
     // Eksponencijalno glađenje daje mekan fade u OBA smera (nema
     // trenutnog paljenja/gašenja), tau ~400ms.
     const orbBase = { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z };
+    // scale ostaje 1:1 sa scenom (boost gura kameru u blob pa se glow
+    // gasi); "brdo" se rešava pomeranjem pin-a kamere naviše (dole)
+    const ORB_BOOST = 1;
     const TAU_MS = 400;
     let k = 0;
     let last = performance.now();
 
     const setOrbScale = (v) => {
-      const s = Math.max(v, 0.0001);
+      const s = Math.max(v, 0.0001) * ORB_BOOST;
       sphere.scale.x = orbBase.x * s;
       sphere.scale.y = orbBase.y * s;
       sphere.scale.z = orbBase.z * s;
