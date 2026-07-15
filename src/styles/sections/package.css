@@ -29,26 +29,46 @@
   font-size: 16px;
 }
 
-.ci-terminal {
-  background: #0a0a0a;
-  color: #767676;
+/* slot za Spline scenu na vrhu kartice — rezervisan prostor i pre nego
+   što scena stigne, da layout ne skače pri ubacivanju */
+.card-scene {
+  height: 200px;
   border-radius: 8px;
-  /* kompaktan — da CI kartica ne odskače visinom od ostalih */
-  padding: 12px 14px;
-  margin-top: 10px;
-  font-size: 12px;
-  line-height: 1.7;
-  text-transform: none;
-  letter-spacing: 0;
+  margin-bottom: 20px;
+  background:
+    radial-gradient(60% 55% at 50% 60%, rgba(82, 216, 39, 0.07), transparent 70%),
+    #0a0a0a;
+  overflow: hidden;
 }
 
-.ci-line {
-  opacity: 0.25;
+.card-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.ci-line.is-done {
-  opacity: 1;
-  color: var(--dark-accent);
+.card-list {
+  list-style: none;
+  color: var(--muted);
+  font-size: 15px;
+  display: grid;
+  gap: 8px;
+}
+
+.card-list li {
+  padding-left: 18px;
+  position: relative;
+}
+
+.card-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
 }
 
 .not-included {
