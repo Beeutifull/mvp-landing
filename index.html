@@ -174,17 +174,42 @@
 <section id="process" data-theme="dark">
   <div class="container">
     <span class="label" data-reveal>Process</span>
-    <h2 data-reveal>21 days, start to finish</h2>
-    <div class="timeline mono" data-reveal>
+    <h2>
+      <span class="reveal-mask"
+        ><span class="reveal-line">21 days, start to finish</span></span
+      >
+    </h2>
+    <div class="timeline mono">
+      <div class="timeline-scene" data-scene="belt" aria-hidden="true"></div>
       <svg id="process-svg" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
         <path class="timeline-path" d="M0 40 H1200" />
       </svg>
       <ol class="timeline-steps">
-        <li class="timeline-marker">Sign</li>
-        <li class="timeline-marker">Kickoff day 1 — repo access</li>
-        <li class="timeline-marker">Weekly Friday demo</li>
-        <li class="timeline-marker">Launch day 21</li>
-        <li class="timeline-marker">30-day support</li>
+        <li class="timeline-marker">
+          <span class="step-day">Day 0</span>
+          <span class="step-title">Sign</span>
+          <span class="step-desc">Fixed scope in writing, 50/50 payment.</span>
+        </li>
+        <li class="timeline-marker">
+          <span class="step-day">Day 1</span>
+          <span class="step-title">Kickoff</span>
+          <span class="step-desc">The repo is yours from the first commit.</span>
+        </li>
+        <li class="timeline-marker">
+          <span class="step-day">Fridays</span>
+          <span class="step-title">Weekly demo</span>
+          <span class="step-desc">A live build to click through, every week.</span>
+        </li>
+        <li class="timeline-marker">
+          <span class="step-day">Day 21</span>
+          <span class="step-title">Launch</span>
+          <span class="step-desc">Deployed and monitored on your infrastructure.</span>
+        </li>
+        <li class="timeline-marker">
+          <span class="step-day">+30 days</span>
+          <span class="step-title">Support</span>
+          <span class="step-desc">Bug fixes and guidance after launch.</span>
+        </li>
       </ol>
     </div>
   </div>
@@ -194,14 +219,38 @@
   <div class="container">
     <span class="label" data-reveal>Compare</span>
     <h2 data-reveal>The honest math</h2>
+    <div class="compare-math">
+      <p class="math-line" data-reveal>
+        <span class="math-muted">$40&ndash;60k</span>
+        <span class="math-op">&minus;</span>
+        <span class="math-mine">$15k fixed</span>
+        <span class="math-op">=</span>
+        <span class="math-result"
+          ><span
+            class="count"
+            data-count-to="25"
+            data-count-prefix="$"
+            >$25</span
+          >k+ stays in your runway</span
+        >
+      </p>
+      <p class="math-line" data-reveal>
+        <span class="math-muted">3+ months</span>
+        <span class="math-op">&minus;</span>
+        <span class="math-mine">21 days</span>
+        <span class="math-op">=</span>
+        <span class="math-result"
+          ><span class="count" data-count-to="9">9</span>+ weeks earlier to
+          market</span
+        >
+      </p>
+    </div>
     <div class="compare-scroll" data-reveal>
       <table class="compare-table">
         <thead>
           <tr><th class="me-col">Me</th><th>Typical agency</th><th>DIY AI tools</th></tr>
         </thead>
         <tbody>
-          <tr><td class="me-col">$15k fixed</td><td>$40&ndash;60k</td><td>Cheap</td></tr>
-          <tr><td class="me-col">21 days</td><td>3+ months</td><td>Days — until it breaks</td></tr>
           <tr><td class="me-col">Senior, directly</td><td>Junior team + PM layer</td><td>You, alone</td></tr>
           <tr><td class="me-col">Auth, payments, security included</td><td>Included, eventually</td><td>Quiet gaps in auth/security/scale</td></tr>
         </tbody>

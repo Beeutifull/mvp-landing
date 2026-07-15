@@ -7,6 +7,34 @@
   position: relative;
 }
 
+/* 3D traka (Spline) menja SVG lenjir na desktopu; SVG ostaje fallback za
+   mobilne / prefers-reduced-motion gde je Spline ugašen (html.no-spline) */
+.timeline-scene {
+  display: none;
+  /* kamera scene drži traku u donjoj polovini kadra — viši slot sa
+     negativnim marginama "uvlači" prazan vrh canvasa pod naslov, a levi
+     rep trake (koji se spušta) dobija prostor da ne bude odsečen */
+  height: 400px;
+  margin: -160px 0 30px;
+  /* crno telo trake se utapa u pozadinu — isti trik kao hero */
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.timeline-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+html:not(.no-spline) .timeline-scene {
+  display: block;
+}
+
+html:not(.no-spline) #process-svg {
+  display: none;
+}
+
 #process-svg {
   width: 100%;
   height: 80px;
@@ -16,6 +44,18 @@
   stroke: var(--accent);
   stroke-width: 2;
   fill: none;
+}
+
+/* tickovi lenjira (generiše ih timeline.js): glavni lime iznad dijamanta
+   svake kolone, sitni kao dnevni ritam između */
+.timeline-tick {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.5;
+}
+
+.timeline-tick.is-major {
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 
 .timeline-steps {
@@ -30,10 +70,41 @@
   content: '\25C7'; /* ◇ */
   display: block;
   color: var(--muted);
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
-.timeline-marker.is-lit {
+/* dan-broj je najglasniji element kolone — sekcija je o danima, pa dani
+   nose dizajn (isti tretman kao S/M/L sidra u modalu, samo krupnije) */
+.step-day {
+  display: block;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  transition: color 0.4s ease;
+}
+
+.step-title {
+  display: block;
+  margin-bottom: 8px;
+  transition: color 0.4s ease;
+}
+
+/* opis u body fontu, normalan case — mono all-caps na tri reda bi bio zid */
+.step-desc {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  max-width: 24ch;
+}
+
+.timeline-marker.is-lit .step-day {
+  color: var(--accent);
+}
+
+.timeline-marker.is-lit .step-title {
   color: var(--text);
 }
 

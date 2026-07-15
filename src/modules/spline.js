@@ -45,6 +45,43 @@ const CARD_SCENES = [
     // pomak koji ga drži na levoj trećini a canvas preko celog slota
     transform: 'translateX(22%) scale(-1.45, 1.45)',
   },
+  {
+    // 3D traka u process sekciji (menja SVG lenjir na desktopu) — isti
+    // lazy/IO životni ciklus kao kartice. Floor je tamno "tlo" ispod trake,
+    // Borders/Shot pomoćni kadar-objekti — sve troje pravi crne ploče u
+    // kadru. TopPanel/SidePanel su TELO trake i ne smeju da se diraju.
+    sel: '[data-scene="belt"]',
+    url: '/process-belt.splinecode',
+    hide: ['Floor', 'Borders', 'Shot'],
+    // zoom + pomak ulevo: levi rep trake počinje iznad DAY 0 kolone (bez
+    // pomaka kamera gura traku udesno pa prva kolona ostane prazna);
+    // vertikalni prostor za spuštajući rep daje visina slota u CSS-u
+    zoom: 3.8,
+    transform: 'translateX(-10%)',
+    // mek glow sadržaj bez oštrih ivica — 0.75 je vizuelno identičan
+    // (upscale se ne vidi na blur/bloom sadržaju), a bloom post-processing
+    // pada superlinearno sa rezolucijom: obe scene zajedno 46 → 72fps
+    dpr: 0.75,
+    // originalna scena je teal/narandžasta — svetla, kockice i bounce
+    // kockice (aljkava imena u sceni: bounce/BOUNCE2/Bouce3...) u lime
+    tune(app) {
+      app
+        .getAllObjects()
+        .filter(
+          (o) =>
+            /^(SidePoint|TopPoint|MainLight|Cube)$/.test(o.name) ||
+            /^Spot Light/.test(o.name) ||
+            /bounce|bouce/i.test(o.name),
+        )
+        .forEach((o) => {
+          try {
+            o.color = '#52d827';
+          } catch {
+            /* objekat bez color sloja — preskoči */
+          }
+        });
+    },
+  },
 ];
 
 // scene su exportovane sa pixelRatio=device (retina 2x = 4x piksela po
@@ -85,6 +122,7 @@ async function mountBackground(Application) {
   slot.appendChild(canvas);
   const app = new Application(canvas);
   await app.load(BG_SCENE);
+  slot._app = app; // debug pristup, isti obrazac kao kartice
 
   // scena ima ugrađenu scroll choreografiju (zumira orb dok se
   // skroluje) — tempirana je za flammini sadržaj, kod nas orb naraste
@@ -282,9 +320,10 @@ export function initSpline() {
                 o.visible = false;
               });
             if (cfg.zoom) app.setZoom(cfg.zoom);
+            if (cfg.tune) cfg.tune(app);
             if (app.setGlobalEvents) app.setGlobalEvents(false);
             app.setBackgroundColor('rgba(0,0,0,0)');
-            capPixelRatio(app, 1.5);
+            capPixelRatio(app, cfg.dpr ?? 1.5);
             stripWatermark(app);
             slot._app = app;
           },

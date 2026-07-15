@@ -57,7 +57,29 @@ export function initReveals() {
     });
   }
 
-  // ostale sekcije: reveal na scroll (y + fade)
+  // compare: rezultati jednačina odbrojavaju do finalne vrednosti kad
+  // sekcija uđe. HTML nosi finalni tekst (reduced-motion i no-JS ga vide
+  // odmah); ovde se resetuje na 0 samo kad animacija stvarno ide.
+  document.querySelectorAll('.math-result .count').forEach((el) => {
+    const to = Number(el.dataset.countTo);
+    const prefix = el.dataset.countPrefix || '';
+    if (!Number.isFinite(to)) return;
+    const state = { v: 0 };
+    el.textContent = prefix + '0';
+    gsap.to(state, {
+      v: to,
+      duration: 1.4,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: el, start: 'top 85%' },
+      onUpdate: () => {
+        el.textContent = prefix + Math.round(state.v);
+      },
+    });
+  });
+
+  // ostale sekcije: reveal na scroll (y + fade). clearProps po završetku:
+  // zaostali inline transform (makar i identitet) pravi stacking context
+  // koji izoluje mix-blend-mode potomaka (npr. Spline traka u #process)
   document.querySelectorAll('[data-reveal]').forEach((el) => {
     if (el.closest('#hero')) return;
     gsap.from(el, {
@@ -65,6 +87,7 @@ export function initReveals() {
       opacity: 0,
       duration: 0.9,
       ease: 'power3.out',
+      clearProps: 'transform,opacity',
       scrollTrigger: { trigger: el, start: 'top 85%' },
     });
   });

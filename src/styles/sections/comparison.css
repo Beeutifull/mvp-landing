@@ -1,6 +1,34 @@
 #compare h2 {
   font-size: var(--step-h2);
-  margin: 24px 0 48px;
+  margin: 24px 0 40px;
+}
+
+/* "honest math" bukvalno: dve jednačine u display veličini (isti registar
+   kao package cena) — konkurencija muted, moja strana bela, rezultat lime.
+   Cena i rok žive ovde, pa ih tabela ispod više ne ponavlja. */
+.compare-math {
+  margin-bottom: 56px;
+  display: grid;
+  gap: 18px;
+}
+
+.math-line {
+  font-size: calc(var(--step-h2) * 0.5);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.math-muted {
+  color: var(--muted);
+}
+
+.math-op {
+  color: var(--muted);
+  margin: 0 0.35em;
+}
+
+.math-result {
+  color: var(--accent);
 }
 
 .compare-scroll {
