@@ -171,7 +171,8 @@ export function initSpline() {
         const base = sphere
           ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
           : null;
-        const RAMP_MS = 2200;
+        const REVEAL_DELAY_MS = 500;
+        const RAMP_MS = 3000;
         const reveal = () => {
           hero.classList.add('is-live');
           app.play();
@@ -193,7 +194,7 @@ export function initSpline() {
           window.__heroReveal = reveal;
           window.__heroApp = app;
         } else {
-          requestAnimationFrame(reveal);
+          setTimeout(reveal, REVEAL_DELAY_MS);
         }
       }
     },
