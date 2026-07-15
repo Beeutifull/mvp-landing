@@ -1,10 +1,12 @@
 #problem .problem-line {
-  font-size: var(--step-h2);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  max-width: 24ch;
-  margin-top: 40px;
+  /* manje od h2 i lakše od 700 — tri pasusa moraju zajedno da stanu
+     u viewport, a 72px/bold je delovalo preglomazno */
+  font-size: clamp(28px, 3.4vw, 50px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  max-width: 30ch;
+  margin-top: 32px;
 }
 
 #problem .problem-line:nth-child(3) {
