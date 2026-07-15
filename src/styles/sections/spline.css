@@ -26,6 +26,13 @@
   inset: -220px -100px -120px 0;
   z-index: 0;
   pointer-events: none;
+  /* skriven dok se scena ne konfiguriše; .is-live pokreće intro */
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+#hero-spline.is-live {
+  opacity: 1;
 }
 
 #hero-spline spline-viewer {
@@ -36,5 +43,12 @@
      odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle;
      translate pozicionira formaciju (kamera se ne dira) */
   filter: hue-rotate(70deg) saturate(1.25) contrast(1.85) brightness(0.72);
+  /* intro kao na originalu: formacija uklizava dijagonalno iz gornjeg
+     desnog ugla — početni offset (+260, -200) u odnosu na krajnji kadar */
+  transform: translate(calc(-150px + 260px), calc(10% + 150px - 200px));
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#hero-spline.is-live spline-viewer {
   transform: translate(-150px, calc(10% + 150px));
 }
