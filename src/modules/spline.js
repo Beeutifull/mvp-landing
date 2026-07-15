@@ -85,38 +85,16 @@ function configureScene(viewer) {
       }
     };
 
-    // grain/glow je STALNA pozadina ispod hero-a — pali se čim korisnik
-    // napusti hero (isti prag kao side-nav) i ostaje do dna stranice,
-    // pa sekcije ne "trepću" između crne i osvetljene pozadine.
-    // Eksponencijalno glađenje daje mekan fade u OBA smera (nema
-    // trenutnog paljenja/gašenja), tau ~400ms.
-    const orbBase = { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z };
-    // scale ostaje 1:1 sa scenom (boost gura kameru u blob pa se glow
-    // gasi); "brdo" se rešava pomeranjem pin-a kamere naviše (dole)
-    const ORB_BOOST = 1;
-    const TAU_MS = 400;
-    let k = 0;
-    let last = performance.now();
+    // orb je od starta u punoj veličini i NIKAD se ne skalira — svaka
+    // animacija skale prolazi kroz srednje veličine gde silueta upada u
+    // kadar kao "brdo". Sa pinovanom kamerom puna veličina = mekan
+    // edge-glow, pa je pozadina identična u hero-u i svim sekcijama.
+    sphere.visible = true;
 
-    const setOrbScale = (v) => {
-      const s = Math.max(v, 0.0001) * ORB_BOOST;
-      sphere.scale.x = orbBase.x * s;
-      sphere.scale.y = orbBase.y * s;
-      sphere.scale.z = orbBase.z * s;
-      sphere.visible = v > 0.01;
-    };
-
-    const tick = (now) => {
+    const tick = () => {
       pinCamera();
-      const target =
-        window.scrollY > heroSection.offsetHeight * 0.5 ? 1 : 0;
-      const dt = now - last;
-      last = now;
-      k += (target - k) * (1 - Math.exp(-dt / TAU_MS));
-      setOrbScale(k < 0.005 ? 0 : k);
       requestAnimationFrame(tick);
     };
-    setOrbScale(0);
     requestAnimationFrame(tick);
   });
 }
