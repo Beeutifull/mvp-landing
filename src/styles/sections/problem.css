@@ -12,3 +12,13 @@
 #problem .problem-line:nth-child(3) {
   color: var(--accent);
 }
+
+/* maska za horizontalni slide: pasus je "prozor" (clip-path ne utiče
+   na layout), unutrašnji span uklizava sleva/zdesna kroz GSAP */
+#problem .problem-line {
+  clip-path: inset(0);
+}
+
+.problem-slide {
+  display: block;
+}

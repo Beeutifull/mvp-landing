@@ -32,6 +32,19 @@ export function initReveals() {
     });
   }
 
+  // problem: masked horizontalni slide (isti princip kao hero, samo po
+  // x osi) — bele linije uklizavaju sleva, zelena (srednja) zdesna
+  document.querySelectorAll('#problem .problem-line').forEach((line, i) => {
+    const slide = line.querySelector('.problem-slide');
+    if (!slide) return;
+    gsap.from(slide, {
+      xPercent: (i % 2 === 1 ? 1 : -1) * 105,
+      duration: 1.2,
+      ease: 'power4.out',
+      scrollTrigger: { trigger: line, start: 'top 80%' },
+    });
+  });
+
   // ostale sekcije: reveal na scroll (y + fade)
   document.querySelectorAll('[data-reveal]').forEach((el) => {
     if (el.closest('#hero')) return;
