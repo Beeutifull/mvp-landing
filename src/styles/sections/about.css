@@ -44,8 +44,80 @@
   max-width: 52ch;
 }
 
-.about-links a {
+/* hijerarhija: izjava (statement registar kao problem sekcija) →
+   mono činjenice sa dijamantima → bracket linkovi. Ista količina
+   sadržaja, samo raspoređena po glasnoći. */
+.about-statement {
+  font-size: clamp(26px, 2.6vw, 40px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  max-width: 24ch;
+  margin-top: 24px;
+}
+
+.about-accent {
   color: var(--accent);
+}
+
+.about-facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 28px;
+  color: var(--muted);
+}
+
+.about-facts li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.about-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.about-links {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.about-links .label {
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.about-links .label:hover,
+.about-links .label:focus-visible {
+  background: rgba(82, 216, 39, 0.12);
+}
+
+.about-caption {
+  color: var(--muted);
+  margin-top: 14px;
+}
+
+/* kad stigne prava fotografija: grayscale u miru, boja na hover */
+.about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter 0.3s ease;
+}
+
+.about-photo:hover img {
+  filter: grayscale(0);
 }
 
 @media (max-width: 1023px) {
