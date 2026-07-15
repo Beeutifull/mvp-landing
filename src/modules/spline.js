@@ -8,6 +8,26 @@ const BG_SCENE = 'https://prod.spline.design/kSAf3vOQ6vxw0iYz/scene.splinecode';
 // Retrofuturism remix (CC0) — korisnikov javni export, self-hosted lokalno
 const HERO_SCENE = '/retro-hero.splinecode';
 
+// scene u bento karticama (korisnikovi remix exporti, self-hosted);
+// filter farba original (čelik/plava) u naš lime, hide skida tekstove
+const CARD_SCENES = [
+  {
+    sel: '[data-scene="ring"]',
+    url: '/card-ring.splinecode',
+    hide: ['Text', 'Text 2', 'Text 3'],
+    filter: 'sepia(1) saturate(2.6) hue-rotate(55deg) brightness(1.05)',
+  },
+  {
+    sel: '[data-scene="orb"]',
+    url: '/card-orb.splinecode',
+    hide: [],
+    filter: 'hue-rotate(-125deg) saturate(1.3)',
+    // kamera scene je objekat sa animacijom (pomeranje se vraća), pa se
+    // orb centrira CSS transformom canvasa — kadar, ne scena
+    transform: 'translateX(-22%) scale(1.55)',
+  },
+];
+
 function mountViewer(container, url) {
   const viewer = document.createElement('spline-viewer');
   viewer.setAttribute('url', url);
@@ -192,6 +212,50 @@ export function initSpline() {
         } else {
           setTimeout(reveal, REVEAL_DELAY_MS);
         }
+      }
+
+      // bento kartice: scena se učitava tek kad kartica priđe viewportu
+      // (lazy), pauzira se čim izađe — tri WebGL scene ne smeju da troše
+      // GPU dok ih niko ne gleda
+      const { Application: CardApp } = await import('@splinetool/runtime');
+      for (const cfg of CARD_SCENES) {
+        const slot = document.querySelector(cfg.sel);
+        if (!slot) continue;
+        const io = new IntersectionObserver(
+          async ([entry]) => {
+            if (!entry.isIntersecting) {
+              if (slot._app) slot._app.stop();
+              return;
+            }
+            if (slot._app) {
+              slot._app.play();
+              return;
+            }
+            slot._app = true; // guard protiv duplog mount-a dok load traje
+            const canvas = document.createElement('canvas');
+            canvas.style.filter = cfg.filter;
+            if (cfg.transform) canvas.style.transform = cfg.transform;
+            slot.appendChild(canvas);
+            const app = new CardApp(canvas);
+            await app.load(cfg.url);
+            cfg.hide.forEach((n) => {
+              const o = app.getAllObjects().find((x) => x.name === n);
+              if (o) o.visible = false;
+            });
+            if (app.setGlobalEvents) app.setGlobalEvents(false);
+            app.setBackgroundColor('rgba(0,0,0,0)');
+            try {
+              // "Built with Spline" overlay pass — interni API, kao i
+              // #logo removal kod viewera
+              app._renderer.pipeline.setWatermark(null);
+            } catch {
+              /* interni API se promenio — bedž ostaje, ništa ne puca */
+            }
+            slot._app = app;
+          },
+          { rootMargin: '200px' },
+        );
+        io.observe(slot);
       }
     },
     { once: true },
