@@ -17,9 +17,7 @@ function mountViewer(container, url) {
 }
 
 // 'load-complete' event ume da izostane, a fiksni timeout zna da bude
-// prerano (scena još nije učitala objekte) — zato polling do spremnosti.
-// Interval je kratak (120ms) da hero intro uhvatimo što bliže početku
-// timeline-a (scena kreće da igra čim se učita).
+// prerano (scena još nije učitala objekte) — zato polling do spremnosti
 function whenSceneReady(viewer, fn) {
   let tries = 0;
   let done = false;
@@ -31,7 +29,7 @@ function whenSceneReady(viewer, fn) {
       fn(app);
       return;
     }
-    if (tries++ < 250) setTimeout(attempt, 120);
+    if (tries++ < 60) setTimeout(attempt, 500);
   };
   viewer.addEventListener('load-complete', attempt, { once: true });
   attempt();
@@ -142,17 +140,6 @@ export function initSpline() {
           if (app.setGlobalEvents) app.setGlobalEvents(false);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
           if (logo) logo.remove();
-          // reveal: fade-in + CSS uklizavanje formacije iz gornjeg desnog
-          // ugla (Spline timeline kreće pre nego što ga možemo uhvatiti,
-          // pa intro pravimo transformacijom canvasa — deterministički)
-          if (window.location.hash === '#debug-intro') {
-            // ručni okidač iz konzole radi vizuelne verifikacije intro-a
-            window.__heroReveal = () => hero.classList.add('is-live');
-            return;
-          }
-          requestAnimationFrame(() => {
-            hero.classList.add('is-live');
-          });
         });
       }
     },
