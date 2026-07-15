@@ -24,90 +24,109 @@ export function initCardGears() {
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // filmski tone mapping — meki gradijenti na glossy površinama
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     slot.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 50);
-    camera.position.set(0, 3.4, 4.6);
-    camera.lookAt(0, -0.15, 0);
+    const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 50);
+    camera.position.set(0.5, 3.8, 4.3);
+    camera.lookAt(0, -0.1, 0);
 
     const group = new THREE.Group();
     scene.add(group);
 
-    // stepenasti koncentrični cilindri (kao urolana traka iz reference)
-    const coreMat = new THREE.MeshStandardMaterial({
-      color: 0x090d05,
-      metalness: 0.95,
-      roughness: 0.35,
-      emissive: 0x142e0a,
-      emissiveIntensity: 0.18,
-    });
-    // spolja najviši, ka centru sve niži (udubljenje kao urolana traka);
-    // dna poravnata na -1, vrhovi stepenasti
-    const steps = [
-      { r: 0.55, h: 1.45 },
-      { r: 0.95, h: 1.7 },
-      { r: 1.35, h: 1.95 },
-    ];
-    for (const { r, h } of steps) {
-      const cyl = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, h, 64),
-        coreMat,
-      );
-      cyl.position.y = h / 2 - 1;
-      group.add(cyl);
-    }
-
-    // prsten tankih zuba po obodu — poluprovidni lime
-    const toothMat = new THREE.MeshStandardMaterial({
-      color: 0x9fe86a,
-      emissive: 0x2f8a14,
-      emissiveIntensity: 0.25,
-      metalness: 0.6,
+    // glatki glossy materijal (kao referenca) — gradijent dolazi od svetla
+    const bodyMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2b8a12,
+      metalness: 0.3,
       roughness: 0.3,
-      transparent: true,
-      opacity: 0.35,
+      clearcoat: 0.7,
+      clearcoatRoughness: 0.2,
     });
-    const TEETH = 64;
-    const toothGeo = new THREE.BoxGeometry(0.05, 1.5, 0.18);
+
+    // koncentrični PRSTENOVI SA RAZMACIMA (urolana traka odozgo) —
+    // ekstruzija sa bevelom daje zaobljene vrhove kao na referenci
+    const ringMesh = (inner, outer, h) => {
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, outer, 0, Math.PI * 2, false);
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, inner, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: h,
+        bevelEnabled: true,
+        bevelThickness: 0.07,
+        bevelSize: 0.05,
+        bevelSegments: 3,
+        curveSegments: 64,
+      });
+      geo.rotateX(-Math.PI / 2); // ekstruzija po y osi
+      const mesh = new THREE.Mesh(geo, bodyMat);
+      mesh.position.y = -1; // dna poravnata
+      return mesh;
+    };
+    group.add(ringMesh(1.24, 1.5, 1.75));
+    group.add(ringMesh(0.82, 1.08, 1.6));
+    group.add(ringMesh(0.44, 0.66, 1.45));
+    // puno jezgro u centru
+    const core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.28, 1.35, 48),
+      bodyMat,
+    );
+    core.position.y = -1 + 1.35 / 2;
+    group.add(core);
+
+    // gust pojas zuba na spoljnom zidu, NIŽI od vrha prstenova —
+    // poluprovidne prizme koje hvataju svetlo u gradijentu
+    const toothMat = new THREE.MeshPhysicalMaterial({
+      color: 0x8fe95c,
+      metalness: 0.15,
+      roughness: 0.25,
+      transmission: 0.35,
+      thickness: 0.4,
+      transparent: true,
+      opacity: 0.8,
+    });
+    const TEETH = 72;
+    const toothGeo = new THREE.BoxGeometry(0.055, 1.15, 0.16);
     for (let i = 0; i < TEETH; i++) {
       const a = (i / TEETH) * Math.PI * 2;
       const tooth = new THREE.Mesh(toothGeo, toothMat);
-      tooth.position.set(Math.cos(a) * 1.62, -0.05, Math.sin(a) * 1.62);
+      tooth.position.set(Math.cos(a) * 1.6, -0.42, Math.sin(a) * 1.6);
       tooth.rotation.y = -a;
       group.add(tooth);
     }
 
-    // traka koja obavija mehanizam — otvoren cilindrični omotač sa
-    // vidljivim krajem (spirala iz reference, pojednostavljena)
+    // spoljna traka sa vidljivim krajem (urolana spirala, pojednostavljena)
     const ribbon = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.95, 1.95, 0.55, 96, 1, true, 0, 5.4),
-      new THREE.MeshStandardMaterial({
-        color: 0x0c1806,
-        metalness: 0.9,
-        roughness: 0.2,
-        emissive: 0x1f5c0e,
-        emissiveIntensity: 0.3,
+      new THREE.CylinderGeometry(1.82, 1.82, 0.5, 96, 1, true, 0.6, 5.2),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x2f8a14,
+        metalness: 0.3,
+        roughness: 0.3,
+        clearcoat: 0.5,
         side: THREE.DoubleSide,
       }),
     );
-    ribbon.position.y = -0.15;
+    ribbon.position.y = -0.5;
     scene.add(ribbon);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.15));
-    // meko nebo odozgo — stepenasti vrhovi prstenova se čitaju
-    scene.add(new THREE.HemisphereLight(0xd8ffb0, 0x000000, 0.5));
-    const key = new THREE.DirectionalLight(0xf4ffe8, 1.1);
-    key.position.set(2.5, 4, 3);
+    // veliko meko svetlo gore-levo pravi gradijent svetlo→tamno preko
+    // cele forme (kao na referenci); lime rim za ivice, tama dole-desno
+    scene.add(new THREE.AmbientLight(0x101c0a, 0.5));
+    // key jako sa STRANE gore-levo: desna polovina pada u senku pa se
+    // dobija gradijent svetlo→tamno preko forme kao na referenci
+    const key = new THREE.DirectionalLight(0xf2ffe0, 1.7);
+    key.position.set(-4.5, 4, 1);
     scene.add(key);
-    // lime rim svetlo sleva — daje reljef i gradijent kao na referenci
-    const rim = new THREE.PointLight(0x52d827, 7, 10);
-    rim.position.set(-3, 1.2, 2);
+    const rim = new THREE.PointLight(0x86ff4d, 9, 9);
+    rim.position.set(-3.2, 1.5, 2.6);
     scene.add(rim);
-    // hladniji fill odozdo-desno, vrlo slab — da senke ne budu mrtve
-    const fill = new THREE.PointLight(0x88ff55, 2, 8);
-    fill.position.set(2.5, -1.5, -1.5);
-    scene.add(fill);
+    const back = new THREE.PointLight(0x1f5c0e, 2.5, 8);
+    back.position.set(2.8, 1.5, -2.5);
+    scene.add(back);
 
     state = { renderer, scene, camera, group, ribbon, running: false };
   };
