@@ -14,22 +14,28 @@
 
 .side-nav {
   position: fixed;
-  left: var(--space-gutter);
+  /* uz samu ivicu, kao na referenci — ne prati gutter sekcija */
+  left: clamp(20px, 1.8vw, 34px);
   top: 50%;
-  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   gap: 14px;
   z-index: 40;
-  /* skriven u hero-u, ulazi fade-om posle skrola */
+  /* skriven u hero-u; ulazi klizanjem po x osi (kao na referenci),
+     fade je samo pratnja */
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0.4s;
+  transform: translate(-28px, -50%);
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease,
+    visibility 0.55s;
 }
 
 .side-nav.is-visible {
   opacity: 1;
   visibility: visible;
+  transform: translate(0, -50%);
 }
 
 .side-nav a {
