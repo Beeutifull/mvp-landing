@@ -4,10 +4,10 @@
   align-items: center;
   /* kompaktnija vertikala: CTA mora biti iznad folda,
      a fiksni bottom-strip ne sme da gazi trust strip;
-     veći bottom padding diže copy ~35px iznad geometrijskog centra —
-     optička korekcija za fiksni bottom-strip */
+     veći bottom padding diže copy ~15px iznad geometrijskog centra —
+     blaga optička korekcija za fiksni bottom-strip */
   padding-top: clamp(56px, 8vh, 112px);
-  padding-bottom: calc(clamp(72px, 8vh, 104px) + 70px);
+  padding-bottom: calc(clamp(72px, 8vh, 104px) + 30px);
 }
 
 /* side-nav je u hero-u skriven, pa hero ne treba široku levu traku —
