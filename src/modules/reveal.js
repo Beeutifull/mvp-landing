@@ -33,14 +33,24 @@ export function initReveals() {
   }
 
   // problem: masked horizontalni slide (isti princip kao hero, samo po
-  // x osi) — bele linije uklizavaju sleva, zelena (srednja) zdesna
+  // x osi) — bele linije uklizavaju sleva, zelena (srednja) zdesna.
+  // Posle ulaska linija NASTAVLJA da klizi u istom smeru, jedva
+  // primetno (~2.5px/s) — kinetika ne staje, samo se smiri. Drift ide
+  // na spoljni element (maska putuje sa tekstom), pa ništa ne seče.
   document.querySelectorAll('#problem .problem-line').forEach((line, i) => {
     const slide = line.querySelector('.problem-slide');
     if (!slide) return;
+    const dir = i % 2 === 1 ? 1 : -1;
     gsap.from(slide, {
-      xPercent: (i % 2 === 1 ? 1 : -1) * 105,
+      xPercent: dir * 105,
       duration: 1.2,
       ease: 'power4.out',
+      scrollTrigger: { trigger: line, start: 'top 80%' },
+    });
+    gsap.to(line, {
+      x: -dir * 70,
+      duration: 28,
+      ease: 'none',
       scrollTrigger: { trigger: line, start: 'top 80%' },
     });
   });
