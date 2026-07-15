@@ -30,6 +30,13 @@
      radi rast svetla u spline.js, ovde samo kratki fade tamnog stakla */
   opacity: 0;
   transition: opacity 0.4s ease-out;
+  /* trake i tamna staklena ploča su JEDAN objekat scene (Cylinder), pa se
+     ploča ne može sakriti kroz visible=false; screen blend gasi sve što je
+     crno i ostavlja samo ono što svetli — na širokim ekranima ivice ploče
+     više ne ulaze u kadar kao tamni dijamant. Blend mora na ovaj element
+     (ne na canvas): z-index pravi stacking context koji bi canvas-blend
+     izolovao od pozadine stranice. */
+  mix-blend-mode: screen;
 }
 
 #hero-spline.is-live {

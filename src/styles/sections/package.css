@@ -1,6 +1,22 @@
+/* hijerarhija u jednoj koloni, jedan pravac čitanja: label → naslov →
+   cena. Poenta sekcije je clear price, pa cena stoji odmah ispod naslova
+   kao snažna sub-linija (pola display veličine — dovoljno da je drugi
+   najglasniji element sekcije, a nedvosmisleno podređena naslovu);
+   "fixed scope" u lime akcentu je poslednji naglasak pre kartica. */
 #package h2 {
   font-size: var(--step-h2);
-  margin: 24px 0 56px;
+  margin: 24px 0 0;
+}
+
+.package-price {
+  font-size: calc(var(--step-h2) * 0.5);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  margin: 12px 0 56px;
+}
+
+.price-scope {
+  color: var(--accent);
 }
 
 .bento {

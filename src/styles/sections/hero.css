@@ -34,8 +34,27 @@
   font-weight: 500;
   line-height: 1.06;
   margin: 16px 0 24px;
-  /* drži prelom u dva reda: "A production-grade" / "MVP in 21 days." */
-  max-width: 10em;
+  /* prelom u dva reda garantuju reveal-mask blokovi (svaka linija je svoj
+     block); max-width ovde ne sme da postoji — clip-path maske bi odsekao
+     tekst koji ga pređe */
+}
+
+/* desktop: "A production-grade" ne sme da pukne na crtici. Tekst prirodno
+   traži 10.25em, pa font prati širinu copy kolone (100cqw / 10.25 ≈ 9.7cqw)
+   umesto viewporta — na tesnim kolonama se spusti koji piksel i linija uvek
+   stane cela. Ispod 1024px (jedna kolona) prelom je prirodan kao do sada. */
+@media (min-width: 1024px) {
+  .hero-copy {
+    container-type: inline-size;
+  }
+
+  .hero-copy h1 {
+    font-size: min(var(--step-h1), 9.7cqw);
+  }
+
+  .hero-copy h1 .reveal-line {
+    white-space: nowrap;
+  }
 }
 
 /* masked reveal: svaka linija u svom "prozoru" — tekst klizi odozdo u
