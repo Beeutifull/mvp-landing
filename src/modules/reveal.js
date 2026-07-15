@@ -17,10 +17,10 @@ export function initReveals() {
     if (cta) cta.style.transition = 'none';
     gsap.from(heroLines, {
       yPercent: 130,
-      duration: 1.0,
+      duration: 1.35,
       ease: 'power4.out',
       delay: 0.35,
-      stagger: 0.12,
+      stagger: 0.15,
       onComplete: () => {
         // clip-path se skida (ne menja layout, za razliku od overflow-a)
         // da maska ne seče hover glow CTA dugmeta
