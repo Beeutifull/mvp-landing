@@ -1,11 +1,14 @@
 // Spline embeds — lazy posle `load` eventa da ne blokiraju LCP.
-// Pozadina: Markova scena (grain + glow koji reaguju na scroll/mis).
+// Sve scene idu kroz @splinetool/runtime direktno (bez <spline-viewer>):
+// viewer u sebi nosi svoju kopiju runtime-a, pa bi njegov import duplirao
+// ~2MB engine-a u bundle-u. Runtime nam uz to daje pravi load() promise
+// (nema polling internog _spline kao kod viewera).
+// Pozadina: Markova scena (grain + glow), self-hosted kao i ostale.
 // Hero: Retrofuturism remix — URL stiže od korisnika (Remix → Export → Code).
 
 import { prefersReducedMotion, isDesktop } from './motion.js';
 
-const BG_SCENE = 'https://prod.spline.design/kSAf3vOQ6vxw0iYz/scene.splinecode';
-// Retrofuturism remix (CC0) — korisnikov javni export, self-hosted lokalno
+const BG_SCENE = '/bg-grain.splinecode';
 const HERO_SCENE = '/retro-hero.splinecode';
 
 // scene u bento karticama (korisnikovi remix exporti, self-hosted);
@@ -44,95 +47,102 @@ const CARD_SCENES = [
   },
 ];
 
-function mountViewer(container, url) {
-  const viewer = document.createElement('spline-viewer');
-  viewer.setAttribute('url', url);
-  viewer.setAttribute('loading-anim-type', 'none');
-  container.appendChild(viewer);
-  return viewer;
+// scene su exportovane sa pixelRatio=device (retina 2x = 4x piksela po
+// frejmu). Meko-fokusni sadržaj (grain, glow, staklo, blob) ne gubi vidljivu
+// oštrinu na nižem ratio-u, a GPU posao pada kvadratno sa njim.
+// _renderer je interni API — verzija runtime-a je zakucana u package.json,
+// pa je pristup stabilan (isti ugovor kao setWatermark ispod).
+function capPixelRatio(app, max) {
+  try {
+    const ratio = Math.min(window.devicePixelRatio, max);
+    // setPixelRatio samo upiše vrednost (koriste je kasniji resize-ovi);
+    // setDrawingBufferSize je jedini poziv koji buffer smanji ODMAH —
+    // sam setPixelRatio ne dira canvas dok ne dođe spoljni resize
+    app._renderer.setPixelRatio(ratio);
+    const c = app.canvas;
+    app._renderer.setDrawingBufferSize(c.clientWidth, c.clientHeight, ratio);
+  } catch {
+    /* interni API se promenio — scena ostaje na punom DPR, ništa ne puca */
+  }
 }
 
-// 'load-complete' event ume da izostane, a fiksni timeout zna da bude
-// prerano (scena još nije učitala objekte) — zato polling do spremnosti.
-// Kratak interval: hero intro treba da krene što pre po učitavanju.
-function whenSceneReady(viewer, fn) {
-  let tries = 0;
-  let done = false;
-  const attempt = () => {
-    if (done) return;
-    const app = viewer._spline;
-    if (app && app.getAllObjects && app.getAllObjects().length > 0) {
-      done = true;
-      fn(app);
-      return;
-    }
-    if (tries++ < 250) setTimeout(attempt, 120);
-  };
-  viewer.addEventListener('load-complete', attempt, { once: true });
-  attempt();
+function stripWatermark(app) {
+  try {
+    // "Built with Spline" overlay pass — interni API
+    app._renderer.pipeline.setWatermark(null);
+  } catch {
+    /* interni API se promenio — bedž ostaje, ništa ne puca */
+  }
 }
 
 // u bg sceni krijemo staklaste latice dijamanta (Top/Bottom grupe), a jezgro
-// (Sphere) ostavljamo ŽIVO jer njegovo svetlo hrani grain — samo ga krijemo
-// dok je korisnik u hero sekciji, pa ga palimo dalje niz stranicu.
-// grain je post-processing pa ostaje uvek. _spline je interni API viewera —
-// verzija je zakucana u package.json, pa je pristup stabilan.
-function configureScene(viewer) {
-  whenSceneReady(viewer, (app) => {
-    // scena ima ugrađenu scroll choreografiju (zumira orb dok se
-    // skroluje) — tempirana je za flammini sadržaj, kod nas orb naraste
-    // preko cele stranice. Gasimo globalne evente: grain zadržava svoje
-    // unutrašnje kretanje, ali pozadina više ne reaguje na scroll/miš.
-    if (app.setGlobalEvents) app.setGlobalEvents(false);
+// (Sphere) ostavljamo ŽIVO jer njegovo svetlo hrani grain — grain je
+// post-processing pa ostaje uvek.
+async function mountBackground(Application) {
+  const slot = document.querySelector('.bg-spline');
+  if (!slot) return;
+  const canvas = document.createElement('canvas');
+  slot.appendChild(canvas);
+  const app = new Application(canvas);
+  await app.load(BG_SCENE);
 
-    const objects = app.getAllObjects();
-    // latice dijamanta + osvetljeni backdrop (spotlight "pod") — trajno ugašeni
-    objects
-      .filter(
-        (o) =>
-          o.name === 'Top' || o.name === 'Bottom' || o.name === 'Rectangle',
-      )
-      .forEach((o) => {
-        o.visible = false;
-      });
+  // scena ima ugrađenu scroll choreografiju (zumira orb dok se
+  // skroluje) — tempirana je za flammini sadržaj, kod nas orb naraste
+  // preko cele stranice. Gasimo globalne evente: grain zadržava svoje
+  // unutrašnje kretanje, ali pozadina više ne reaguje na scroll/miš.
+  if (app.setGlobalEvents) app.setGlobalEvents(false);
 
-    const sphere = objects.find((o) => o.name === 'Sphere');
-    const heroSection = document.getElementById('hero');
-    if (!sphere || !heroSection) return;
+  const objects = app.getAllObjects();
+  // latice dijamanta + osvetljeni backdrop (spotlight "pod") — trajno ugašeni
+  objects
+    .filter(
+      (o) => o.name === 'Top' || o.name === 'Bottom' || o.name === 'Rectangle',
+    )
+    .forEach((o) => {
+      o.visible = false;
+    });
 
-    // scroll choreografija scene vozi KAMERU (izmereno: sa vrha
-    // (0,934,1178, zoom 0.54) doleti do (-5,1350,-1, zoom 7.06) na ~2vh
-    // i tu ostaje) — tranzitna zona pokazuje orb kao golu krofnu, a
-    // setGlobalEvents je NE gasi. Kamera se zato svaki frejm drži u
-    // krajnjem stanju: ambijentalni edge-glow na svim pozicijama.
-    const cam = app._camera;
-    // y podignut sa izmerenih 1350: ortho kamera se time samo translira,
-    // pa silueta blob-a (koja se talasa) tone ispod donje ivice kadra i
-    // ne može da upadne kao "brdo" ni u najvišoj fazi morfovanja
-    const CAM_END = { x: -5, y: 1500, z: -1, zoom: 7.0603 };
-    const pinCamera = () => {
-      if (!cam) return;
-      cam.position.x = CAM_END.x;
-      cam.position.y = CAM_END.y;
-      cam.position.z = CAM_END.z;
-      if (cam.zoom !== CAM_END.zoom) {
-        cam.zoom = CAM_END.zoom;
-        if (cam.updateProjectionMatrix) cam.updateProjectionMatrix();
-      }
-    };
+  // grain + glow su bez ivica i detalja — pun retina DPR je čist gubitak,
+  // ratio 1 je vizuelno identičan a prepolovljuje broj piksela po osi
+  capPixelRatio(app, 1);
+  stripWatermark(app);
 
-    // orb je od starta u punoj veličini i NIKAD se ne skalira — svaka
-    // animacija skale prolazi kroz srednje veličine gde silueta upada u
-    // kadar kao "brdo". Sa pinovanom kamerom puna veličina = mekan
-    // edge-glow, pa je pozadina identična u hero-u i svim sekcijama.
-    sphere.visible = true;
+  const sphere = objects.find((o) => o.name === 'Sphere');
+  const heroSection = document.getElementById('hero');
+  if (!sphere || !heroSection) return;
 
-    const tick = () => {
-      pinCamera();
-      requestAnimationFrame(tick);
-    };
+  // scroll choreografija scene vozi KAMERU (izmereno: sa vrha
+  // (0,934,1178, zoom 0.54) doleti do (-5,1350,-1, zoom 7.06) na ~2vh
+  // i tu ostaje) — tranzitna zona pokazuje orb kao golu krofnu, a
+  // setGlobalEvents je NE gasi. Kamera se zato svaki frejm drži u
+  // krajnjem stanju: ambijentalni edge-glow na svim pozicijama.
+  const cam = app._camera;
+  // y podignut sa izmerenih 1350: ortho kamera se time samo translira,
+  // pa silueta blob-a (koja se talasa) tone ispod donje ivice kadra i
+  // ne može da upadne kao "brdo" ni u najvišoj fazi morfovanja
+  const CAM_END = { x: -5, y: 1500, z: -1, zoom: 7.0603 };
+  const pinCamera = () => {
+    if (!cam) return;
+    cam.position.x = CAM_END.x;
+    cam.position.y = CAM_END.y;
+    cam.position.z = CAM_END.z;
+    if (cam.zoom !== CAM_END.zoom) {
+      cam.zoom = CAM_END.zoom;
+      if (cam.updateProjectionMatrix) cam.updateProjectionMatrix();
+    }
+  };
+
+  // orb je od starta u punoj veličini i NIKAD se ne skalira — svaka
+  // animacija skale prolazi kroz srednje veličine gde silueta upada u
+  // kadar kao "brdo". Sa pinovanom kamerom puna veličina = mekan
+  // edge-glow, pa je pozadina identična u hero-u i svim sekcijama.
+  sphere.visible = true;
+
+  const tick = () => {
+    pinCamera();
     requestAnimationFrame(tick);
-  });
+  };
+  requestAnimationFrame(tick);
 }
 
 export function initSpline() {
@@ -144,19 +154,18 @@ export function initSpline() {
   window.addEventListener(
     'load',
     async () => {
-      await import('@splinetool/viewer');
+      const { Application } = await import('@splinetool/runtime');
 
-      const bg = document.querySelector('.bg-spline');
-      if (bg) configureScene(mountViewer(bg, BG_SCENE));
+      // bg se NE čeka — učitava se paralelno sa hero scenom; njeni rAF
+      // tickovi tokom hero load-a završe u parked baferu (vidi dole) i
+      // puste se posle flusha
+      mountBackground(Application);
 
       const hero = document.getElementById('hero-spline');
       if (hero && HERO_SCENE) {
-        // hero NE koristi <spline-viewer> nego runtime direktno: kod
-        // viewera se timeline pokreće tokom učitavanja i intro odigra
-        // pre nego što je _spline uopšte dostupan. Sa runtime-om MI
-        // posedujemo load promise — stop() u istom tick-u po load-u
-        // zamrzava scenu pre prvog renderovanog frejma (faza ~0), pa
-        // play() na reveal pušta PRAVI intro scene pred posetiocem.
+        // hero mora da se zamrzne PRE prvog renderovanog frejma: stop() u
+        // istom tick-u po load-u drži timeline na fazi ~0, pa play() na
+        // reveal pušta PRAVI intro scene pred posetiocem.
         // rAF se suspenduje tokom load-a: runtime pokreće render petlju
         // (i time animacioni sat) još u toku učitavanja — bez ovoga intro
         // odigra pre nego što load() resolve-uje. Sat je frame-delta
@@ -166,7 +175,6 @@ export function initSpline() {
         const nativeRaf = window.requestAnimationFrame.bind(window);
         const parked = [];
         window.requestAnimationFrame = (cb) => parked.push(cb) && 0;
-        const { Application } = await import('@splinetool/runtime');
         const canvas = document.createElement('canvas');
         hero.appendChild(canvas);
         const app = new Application(canvas);
@@ -192,6 +200,9 @@ export function initSpline() {
         // bez globalnog mouse trackinga — kadar identičan za sve posete
         if (app.setGlobalEvents) app.setGlobalEvents(false);
         app.setBackgroundColor('rgba(0,0,0,0)');
+        // staklene trake su mek gradijentni sadržaj — 1.5 umesto retina 2
+        // se ne vidi, a skida ~44% piksela po frejmu
+        capPixelRatio(app, 1.5);
 
         // reveal: canvas se otkriva i tek TADA timeline kreće od početka —
         // svetlo klizi iz ugla (pravi intro scene). Rampa scale-a svetla
@@ -208,6 +219,15 @@ export function initSpline() {
         const reveal = () => {
           hero.classList.add('is-live');
           app.play();
+          // van viewporta hero ne sme da troši GPU (isti obrazac kao
+          // kartice); IO se armira tek po reveal-u da stop() ne
+          // preduhitri intro. stop()/play() pauzira i sat scene, pa se
+          // animacija po povratku nastavlja tačno gde je stala.
+          const io = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) app.play();
+            else app.stop();
+          });
+          io.observe(hero);
           if (!sphere) return;
           const t0 = performance.now();
           const ramp = (now) => {
@@ -233,7 +253,6 @@ export function initSpline() {
       // bento kartice: scena se učitava tek kad kartica priđe viewportu
       // (lazy), pauzira se čim izađe — tri WebGL scene ne smeju da troše
       // GPU dok ih niko ne gleda
-      const { Application: CardApp } = await import('@splinetool/runtime');
       for (const cfg of CARD_SCENES) {
         const slot = document.querySelector(cfg.sel);
         if (!slot) continue;
@@ -252,7 +271,7 @@ export function initSpline() {
             canvas.style.filter = cfg.filter;
             if (cfg.transform) canvas.style.transform = cfg.transform;
             slot.appendChild(canvas);
-            const app = new CardApp(canvas);
+            const app = new Application(canvas);
             await app.load(cfg.url);
             // gasi SVE objekte datog imena (scene znaju da imaju više
             // objekata istog imena, npr. 2x Cube + 5x Sphere)
@@ -265,13 +284,8 @@ export function initSpline() {
             if (cfg.zoom) app.setZoom(cfg.zoom);
             if (app.setGlobalEvents) app.setGlobalEvents(false);
             app.setBackgroundColor('rgba(0,0,0,0)');
-            try {
-              // "Built with Spline" overlay pass — interni API, kao i
-              // #logo removal kod viewera
-              app._renderer.pipeline.setWatermark(null);
-            } catch {
-              /* interni API se promenio — bedž ostaje, ništa ne puca */
-            }
+            capPixelRatio(app, 1.5);
+            stripWatermark(app);
             slot._app = app;
           },
           { rootMargin: '200px' },
