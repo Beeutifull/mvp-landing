@@ -8,6 +8,14 @@
   padding-bottom: clamp(72px, 8vh, 104px);
 }
 
+/* side-nav je u hero-u skriven, pa hero ne treba široku levu traku —
+   copy ide bliže ivici i cela kompozicija je centrirana */
+@media (min-width: 1024px) {
+  #hero {
+    padding-left: max(var(--space-gutter), 7vw);
+  }
+}
+
 .hero-grid {
   display: grid;
   /* pruge su pozadinski sloj — copy kolona slobodno uzima veći deo */
@@ -24,6 +32,8 @@
   font-weight: 500;
   line-height: 1.06;
   margin: 16px 0 24px;
+  /* drži prelom: "A production-" / "grade MVP in" / "21 days." */
+  max-width: 7.6em;
 }
 
 .hero-sub {
