@@ -161,10 +161,31 @@ export function initSpline() {
         if (app.setGlobalEvents) app.setGlobalEvents(false);
         app.setBackgroundColor('rgba(0,0,0,0)');
 
-        // reveal: canvas se otkriva i tek TADA timeline kreće od početka
+        // reveal: canvas se otkriva i tek TADA timeline kreće od početka —
+        // svetlo klizi iz ugla (pravi intro scene). Rampa scale-a svetla
+        // (~30% → 100%, scale NIJE animiran u sceni pa je bezbedan) čini
+        // ulazak vidljivim: pruge se pojačavaju dok ulaze u kadar.
+        const sphere = app
+          .getAllObjects()
+          .find((o) => o.name === 'Sphere');
+        const base = sphere
+          ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
+          : null;
+        const RAMP_MS = 2200;
         const reveal = () => {
           hero.classList.add('is-live');
           app.play();
+          if (!sphere) return;
+          const t0 = performance.now();
+          const ramp = (now) => {
+            const t = Math.min((now - t0) / RAMP_MS, 1);
+            const k = 0.3 + 0.7 * (1 - Math.pow(1 - t, 3)); // ease-out cubic
+            sphere.scale.x = base.x * k;
+            sphere.scale.y = base.y * k;
+            sphere.scale.z = base.z * k;
+            if (t < 1) requestAnimationFrame(ramp);
+          };
+          requestAnimationFrame(ramp);
         };
 
         if (window.location.hash === '#debug-intro') {
