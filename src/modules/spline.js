@@ -64,6 +64,24 @@ function configureScene(viewer) {
     const heroSection = document.getElementById('hero');
     if (!sphere || !heroSection) return;
 
+    // scroll choreografija scene vozi KAMERU (izmereno: sa vrha
+    // (0,934,1178, zoom 0.54) doleti do (-5,1350,-1, zoom 7.06) na ~2vh
+    // i tu ostaje) — tranzitna zona pokazuje orb kao golu krofnu, a
+    // setGlobalEvents je NE gasi. Kamera se zato svaki frejm drži u
+    // krajnjem stanju: ambijentalni edge-glow na svim pozicijama.
+    const cam = app._camera;
+    const CAM_END = { x: -5, y: 1350, z: -1, zoom: 7.0603 };
+    const pinCamera = () => {
+      if (!cam) return;
+      cam.position.x = CAM_END.x;
+      cam.position.y = CAM_END.y;
+      cam.position.z = CAM_END.z;
+      if (cam.zoom !== CAM_END.zoom) {
+        cam.zoom = CAM_END.zoom;
+        if (cam.updateProjectionMatrix) cam.updateProjectionMatrix();
+      }
+    };
+
     // grain/glow je STALNA pozadina ispod hero-a — pali se čim korisnik
     // napusti hero (isti prag kao side-nav) i ostaje do dna stranice,
     // pa sekcije ne "trepću" između crne i osvetljene pozadine.
@@ -83,6 +101,7 @@ function configureScene(viewer) {
     };
 
     const tick = (now) => {
+      pinCamera();
       const target =
         window.scrollY > heroSection.offsetHeight * 0.5 ? 1 : 0;
       const dt = now - last;
