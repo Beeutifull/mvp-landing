@@ -17,7 +17,8 @@ function mountViewer(container, url) {
 }
 
 // 'load-complete' event ume da izostane, a fiksni timeout zna da bude
-// prerano (scena još nije učitala objekte) — zato polling do spremnosti
+// prerano (scena još nije učitala objekte) — zato polling do spremnosti.
+// Kratak interval: hero intro treba da krene što pre po učitavanju.
 function whenSceneReady(viewer, fn) {
   let tries = 0;
   let done = false;
@@ -29,7 +30,7 @@ function whenSceneReady(viewer, fn) {
       fn(app);
       return;
     }
-    if (tries++ < 60) setTimeout(attempt, 500);
+    if (tries++ < 250) setTimeout(attempt, 120);
   };
   viewer.addEventListener('load-complete', attempt, { once: true });
   attempt();
@@ -140,6 +141,43 @@ export function initSpline() {
           if (app.setGlobalEvents) app.setGlobalEvents(false);
           const logo = hv.shadowRoot && hv.shadowRoot.querySelector('#logo');
           if (logo) logo.remove();
+
+          // INTRO (izmereno na sceni): jedino što se u njoj animira je
+          // Sphere — svetlo iza staklene ploče čijom refrakcijom nastaju
+          // pruge. Poziciju prepisuje animacija svaki frejm, ali scale NIJE
+          // animiran — svetlo krene od 0 i izraste do pune veličine, pa
+          // pruge organski "izrastu" kroz staklo (isti mehanizam kao na
+          // originalu, gde svetlo doleti u opseg petlje).
+          const sphere = app.getAllObjects().find((o) => o.name === 'Sphere');
+          const base = sphere
+            ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
+            : null;
+          const INTRO_MS = 1600;
+          const setLight = (k) => {
+            const s = Math.max(k, 0.0001);
+            sphere.scale.x = base.x * s;
+            sphere.scale.y = base.y * s;
+            sphere.scale.z = base.z * s;
+          };
+          const reveal = () => {
+            hero.classList.add('is-live');
+            if (!sphere) return;
+            const t0 = performance.now();
+            const grow = (now) => {
+              const t = Math.min((now - t0) / INTRO_MS, 1);
+              setLight(1 - Math.pow(1 - t, 3)); // ease-out cubic
+              if (t < 1) requestAnimationFrame(grow);
+            };
+            requestAnimationFrame(grow);
+          };
+          if (sphere) setLight(0);
+
+          if (window.location.hash === '#debug-intro') {
+            // ručni okidač iz konzole radi vizuelne verifikacije intro-a
+            window.__heroReveal = reveal;
+            return;
+          }
+          requestAnimationFrame(reveal);
         });
       }
     },
