@@ -24,8 +24,10 @@ import { initTilt } from './modules/tilt.js';
 import { initMarquee } from './modules/marquee.js';
 import { initFaq } from './modules/faq.js';
 import { initSpline } from './modules/spline.js';
+import { initCardGears } from './modules/card-gears.js';
 
 initSpline();
+initCardGears();
 initNav();
 initMotion();
 initReveals();
