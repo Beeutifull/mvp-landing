@@ -1,8 +1,9 @@
 #problem .problem-line {
   /* manje od h2 i lakše od 700 — tri pasusa moraju zajedno da stanu
-     u viewport, a 72px/bold je delovalo preglomazno */
+     u viewport, a 72px/bold je delovalo preglomazno; 500 kao hero h1,
+     600 je bilo pretamno u masi od tri pasusa */
   font-size: clamp(28px, 3.4vw, 50px);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
   max-width: 30ch;
