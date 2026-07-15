@@ -42,13 +42,11 @@
    kadar, bez fade-a. Maska je clip-path (ne overflow!) jer clip-path ne
    utiče na layout — tipografija ostaje čisti line-height, bez padding/
    margin trikova (negativne margine se kolabiraju pa šire prored).
-   Clip region je izvučen 0.15em iznad i ispod boxa: na proredu 1.06
-   ascenderi/descenderi vire van line boxa (~0.09em), pa bi ih tesna
-   maska sekla u mirovanju — a skidanje clip-a na kraju bi tada vidljivo
-   "štucnulo" kad sečeni pikseli iskoče. Ovako je skidanje no-op. */
+   Donja ivica clip regiona je izvučena 0.15em ispod boxa da descenderi
+   (g, y, p) ne budu sečeni dok linija kliza. */
 .reveal-mask {
   display: block;
-  clip-path: inset(-0.15em 0 -0.15em 0);
+  clip-path: inset(0 0 -0.15em 0);
 }
 
 .reveal-line {
