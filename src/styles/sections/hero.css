@@ -21,6 +21,7 @@
 
 .hero-copy h1 {
   font-size: var(--step-h1);
+  font-weight: 500;
   line-height: 1.06;
   margin: 16px 0 24px;
 }
