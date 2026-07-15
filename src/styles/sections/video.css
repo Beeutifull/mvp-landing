@@ -1,7 +1,7 @@
 #video h2 {
   font-size: var(--step-h2);
   max-width: 20ch;
-  margin: 24px 0 48px;
+  margin: 24px 0 40px;
 }
 
 .video-frame {
@@ -9,10 +9,11 @@
   border-radius: 12px;
   overflow: hidden;
   /* cela grupa (label + h2 + frame + demo link) mora da stane u jedan
-     viewport: 16:9 telo se budžetira na 100vh minus ~400px za ostalo,
-     pa se širina izvodi iz te visine; na širokim ekranima to skraćuje
-     frame, na manjim ostaje pun container */
-  max-width: min(100%, calc((100vh - 430px) * 16 / 9));
+     viewport: 16:9 telo se budžetira na 100vh minus prostor za ostalo,
+     pa se širina izvodi iz te visine; frame je centriran da suženje na
+     širokim ekranima izgleda namerno, a ne zakinuto */
+  max-width: min(100%, calc((100vh - 390px) * 16 / 9));
+  margin-inline: auto;
 }
 
 .video-chrome {
@@ -37,7 +38,8 @@
 }
 
 .video-demo-link {
-  display: inline-block;
-  margin-top: 24px;
+  display: block;
+  text-align: center;
+  margin-top: 20px;
   color: var(--accent);
 }
