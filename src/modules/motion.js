@@ -10,10 +10,13 @@ export const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
 
 gsap.registerPlugin(ScrollTrigger);
 
+// deljena referenca — modal preko nje pauzira smooth scroll dok je otvoren
+export let lenis = null;
+
 export function initMotion() {
   if (prefersReducedMotion) return null;
 
-  const lenis = new Lenis({ lerp: 0.1 });
+  lenis = new Lenis({ lerp: 0.1 });
 
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));

@@ -23,6 +23,7 @@ import { initTimeline } from './modules/timeline.js';
 import { initTilt } from './modules/tilt.js';
 import { initMarquee } from './modules/marquee.js';
 import { initFaq } from './modules/faq.js';
+import { initModal } from './modules/modal.js';
 import { initSpline } from './modules/spline.js';
 
 initSpline();
@@ -34,4 +35,5 @@ initTimeline();
 initTilt();
 initMarquee();
 initFaq();
+initModal();
 

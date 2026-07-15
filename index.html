@@ -128,18 +128,45 @@
         </ul>
       </div>
     </div>
-    <div class="not-included" data-reveal>
-      <h3 class="mono">What's NOT included</h3>
-      <ul>
-        <li>Native mobile apps</li>
-        <li>Custom design systems / brand identity</li>
-        <li>Ongoing feature development (see add-ons)</li>
-        <li>Marketing site or SEO content</li>
-      </ul>
-    </div>
-    <div class="addons mono" data-reveal>
-      <p>Add-ons — delivered post-launch as Phase 2:</p>
-      <p>S $1,000&ndash;1,500 / M $2,000&ndash;3,000 / L $3,500&ndash;5,000</p>
+    <button class="mono not-included-link" type="button" data-reveal>
+      See what&rsquo;s not included
+    </button>
+    <div
+      class="modal"
+      id="not-included-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="not-included-title"
+      hidden
+    >
+      <div class="modal-backdrop" data-modal-close></div>
+      <div class="modal-panel">
+        <button
+          class="mono modal-close"
+          type="button"
+          aria-label="Close"
+          data-modal-close
+        >
+          Close
+        </button>
+        <h3 class="mono" id="not-included-title">What's NOT included</h3>
+        <ul class="not-included-list">
+          <li>Native mobile apps</li>
+          <li>Custom design systems / brand identity</li>
+          <li>Ongoing feature development (see add-ons)</li>
+          <li>Marketing site or SEO content</li>
+        </ul>
+        <div class="addons">
+          <p class="mono addons-label">
+            Add-ons — delivered post-launch as Phase 2
+          </p>
+          <ul class="addons-tiers mono">
+            <li><span class="tier">S</span>$1,000&ndash;1,500</li>
+            <li><span class="tier">M</span>$2,000&ndash;3,000</li>
+            <li><span class="tier">L</span>$3,500&ndash;5,000</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </section>

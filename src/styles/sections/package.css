@@ -89,21 +89,198 @@
   transform: rotate(45deg);
 }
 
-.not-included {
-  margin-top: 48px;
-  border-left: 2px solid var(--accent);
-  padding-left: 24px;
+/* not-included + add-ons žive u modalu — sekcija time staje u viewport, a
+   informacija ostaje na klik udaljena. Okidač je tih tekstualni link. */
+.not-included-link {
+  margin-top: 28px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(82, 216, 39, 0.4);
+  transition: text-decoration-color 0.2s ease;
 }
 
-.not-included ul {
-  list-style: none;
-  margin-top: 12px;
+.not-included-link:hover,
+.not-included-link:focus-visible {
+  text-decoration-color: var(--accent);
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  /* dok obrnuta koreografija zatvaranja traje modal je još u DOM toku —
+     klikovi tada moraju da prolaze do stranice */
+  pointer-events: none;
+}
+
+.modal.is-open {
+  pointer-events: auto;
+}
+
+/* display: grid iznad bi pregazio UA display: none za [hidden] atribut
+   (autorski stil pobeđuje UA stylesheet) — bez ovoga se modal ne zatvara */
+.modal[hidden] {
+  display: none;
+}
+
+/* koreografija otvaranja: backdrop (blur+dim) → panel se širi sleva
+   nadesno od lime ivice (clip-path, ne scaleX — ne izobličava sadržaj)
+   → sadržaj ulazi fade-om uz blagi pomak. Zatvaranje je tačan obrat:
+   sadržaj → panel → backdrop. Tranzicije u BAZNIM pravilima su
+   koreografija zatvaranja (važe kad .is-open ode), one u .is-open
+   pravilima su koreografija otvaranja. */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  opacity: 0;
+  transition: opacity 0.35s ease 0.6s;
+}
+
+.modal.is-open .modal-backdrop {
+  opacity: 1;
+  transition: opacity 0.7s ease;
+}
+
+.modal-panel {
+  position: relative;
+  max-width: 560px;
+  width: 100%;
+  /* tih lime dah iz ugla uz lime ivicu — ista logika kao card-scene bg */
+  background:
+    radial-gradient(
+      80% 60% at 0% 0%,
+      rgba(82, 216, 39, 0.07),
+      transparent 60%
+    ),
+    #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 40px 44px 44px;
+  clip-path: inset(0 100% 0 0 round 12px);
+  transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
+}
+
+.modal.is-open .modal-panel {
+  clip-path: inset(0 0 0 0 round 12px);
+  transition: clip-path 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.55s;
+}
+
+.modal-panel > * {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.modal.is-open .modal-panel > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease 1.7s,
+    transform 0.6s ease 1.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .modal-panel,
+  .modal-panel > *,
+  .modal.is-open .modal-backdrop,
+  .modal.is-open .modal-panel,
+  .modal.is-open .modal-panel > * {
+    transition: none;
+  }
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
   color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.modal-close:hover,
+.modal-close:focus-visible {
+  color: var(--accent);
+}
+
+/* programski fokus po otvaranju ume da izvuče UA plavi ring — na brend */
+.modal-close:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* hijerarhija u modalu: lime label (najtiši) → stavke kao glavni sadržaj
+   (svetlije, sa dijamant markerima kao na bento karticama) → separator →
+   add-ons cenovnik sa lime S/M/L sidrima */
+#not-included-title {
+  color: var(--accent);
+}
+
+.not-included-list {
+  list-style: none;
+  margin-top: 24px;
+  color: rgba(255, 255, 255, 0.87);
+  font-size: 17px;
+  display: grid;
+  gap: 14px;
+}
+
+.not-included-list li {
+  padding-left: 20px;
+  position: relative;
+}
+
+.not-included-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
 }
 
 .addons {
-  margin-top: 32px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.addons-label {
   color: var(--muted);
+}
+
+.addons-tiers {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-top: 14px;
+  color: rgba(255, 255, 255, 0.87);
+}
+
+.addons-tiers .tier {
+  color: var(--accent);
+  margin-right: 8px;
 }
 
 @media (max-width: 1023px) {
