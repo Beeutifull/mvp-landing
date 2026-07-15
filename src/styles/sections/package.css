@@ -6,6 +6,9 @@
 .bento {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  /* svi redovi iste visine — bez ovoga red sa CI terminalom naraste,
+     a prvi ostane zbijen, pa mreža deluje neusklađeno */
+  grid-auto-rows: 1fr;
   gap: 16px;
 }
 
@@ -30,8 +33,11 @@
   background: #0a0a0a;
   color: #767676;
   border-radius: 8px;
-  padding: 16px;
-  margin-top: 12px;
+  /* kompaktan — da CI kartica ne odskače visinom od ostalih */
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.7;
   text-transform: none;
   letter-spacing: 0;
 }
