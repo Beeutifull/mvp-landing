@@ -25,7 +25,8 @@ const CARD_SCENES = [
     url: '/card-gears.splinecode',
     hide: ['Cube', 'Sphere'],
     filter: 'sepia(1) saturate(3.2) hue-rotate(55deg) brightness(1.35)',
-    zoom: 0.55,
+    zoom: 0.5,
+    transform: 'translateX(-3%)',
   },
   {
     sel: '[data-scene="orb"]',
