@@ -1,18 +1,30 @@
-/* brand wordmark — prati levu ivicu hero copy-ja (ista formula kao
-   #hero padding-left), ne fiksne piksele; difference blend kao
+/* brand wordmark — mono glas sajta (kao etikete/CTA), ne glas naslova:
+   zato se čita kao pečat, ne kao zalutali tekst. Prati levu ivicu hero
+   copy-ja (ista formula kao #hero padding-left); difference blend kao
    bottom-strip da preživi svetle sekcije pri skrolu */
 .brand {
   position: fixed;
   top: 3.4rem;
   left: var(--space-gutter);
   z-index: 40;
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 2.1rem;
-  letter-spacing: -0.015em;
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: #fff;
   text-decoration: none;
+}
+
+/* blend na reči, ne na celom linku — blend roditelja bi povukao i kursor */
+.brand-word {
   mix-blend-mode: difference;
+}
+
+/* terminalski kursor — jedini akcenat u znaku; van blenda, zelena je
+   signal i na tamnoj i na svetloj podlozi */
+.brand-cursor {
+  color: var(--dark-accent);
 }
 
 @media (min-width: 1024px) {
