@@ -45,6 +45,15 @@
   overflow-x: auto;
 }
 
+/* mobilni: tabela je šira od ekrana (svesno, horizontalni scroll) —
+   fade na desnoj ivici je nagoveštaj da ima još sadržaja */
+@media (max-width: 1023px) {
+  .compare-scroll {
+    -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, #000 86%, transparent);
+  }
+}
+
 .compare-table {
   width: 100%;
   border-collapse: collapse;

@@ -49,6 +49,12 @@
 
 /* slot za Spline scenu na vrhu kartice — rezervisan prostor i pre nego
    što scena stigne, da layout ne skače pri ubacivanju */
+/* bez Spline-a slot je prazna tamna ploča — 3 × 20rem mrtvog prostora
+   na mobilnom; kartice postaju tekstualne */
+html.no-spline .card-scene {
+  display: none;
+}
+
 .card-scene {
   height: 20rem;
   border-radius: 0.8rem;

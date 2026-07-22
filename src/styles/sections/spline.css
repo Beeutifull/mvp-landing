@@ -19,6 +19,12 @@
   overflow: hidden; /* canvas je namerno veći od sekcije */
 }
 
+/* bez Spline-a slot nema šta da prikaže, a njegov prošireni inset
+   (negativan desno) pravi interni overflow-x sekcije — skloni ga ceo */
+html.no-spline #hero-spline {
+  display: none;
+}
+
 #hero-spline {
   position: absolute;
   /* canvas proširen van vidljivog polja da translate/zoom nikad ne

@@ -1,5 +1,9 @@
 #hero {
+  /* svh: iOS Safari računa 100vh po maksimalnoj visini (bez address
+     bara) pa CTA propada ispod folda — svh je vidljiva visina pri
+     landingu; vh linija je fallback za starije browsere */
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   /* kompaktnija vertikala: CTA mora biti iznad folda,
@@ -56,6 +60,17 @@
 
   .hero-copy h1 .reveal-line {
     white-space: nowrap;
+  }
+}
+
+/* mobilni: --step-h1 pod (42px) je preširok za ručne reveal linije na
+   uskom ekranu — "A production-grade" pukne usred reči i ostavi siroče.
+   8.5vw (izmereno: linija traži ~10em) drži svaku ručnu liniju u jednom
+   redu od 320px naviše; 9vw je bio tačno na granici pa je sub-piksel
+   lomio. */
+@media (max-width: 1023px) {
+  .hero-copy h1 {
+    font-size: clamp(26px, 8.5vw, 60px);
   }
 }
 

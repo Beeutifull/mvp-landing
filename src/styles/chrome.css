@@ -69,12 +69,10 @@
     display: none;
   }
 
+  /* fiksni strip na telefonu gazi sadržaj gušćih sekcija (nema desktop
+     paddinga koji ga drži podalje) — mobilni ide bez njega; pravi
+     footer red dolazi sa finalnim sadržajem */
   .bottom-strip {
-    font-size: 1.1rem;
-  }
-
-  /* srednja stavka lomi strip u dva reda na uskim ekranima */
-  .bottom-strip span:nth-child(2) {
     display: none;
   }
 }
