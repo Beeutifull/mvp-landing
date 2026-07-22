@@ -1,3 +1,26 @@
+/* brand wordmark — prati levu ivicu hero copy-ja (ista formula kao
+   #hero padding-left), ne fiksne piksele; difference blend kao
+   bottom-strip da preživi svetle sekcije pri skrolu */
+.brand {
+  position: fixed;
+  top: 3.4rem;
+  left: var(--space-gutter);
+  z-index: 40;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.1rem;
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-decoration: none;
+  mix-blend-mode: difference;
+}
+
+@media (min-width: 1024px) {
+  .brand {
+    left: max(var(--space-gutter), 10.58rem);
+  }
+}
+
 .bottom-strip {
   position: fixed;
   bottom: 0;
