@@ -5,7 +5,7 @@
   right: 0;
   display: flex;
   justify-content: space-between;
-  padding: 14px var(--space-gutter);
+  padding: 1.4rem var(--space-gutter);
   color: rgba(255, 255, 255, 0.55);
   mix-blend-mode: difference;
   z-index: 40;
@@ -15,17 +15,17 @@
 .side-nav {
   position: fixed;
   /* uz samu ivicu, kao na referenci — ne prati gutter sekcija */
-  left: clamp(20px, 1.8vw, 34px);
+  left: 2.72rem; /* bilo clamp(20px, 1.8vw, 34px) @1512 */
   top: 50%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 1.4rem;
   z-index: 40;
   /* skriven u hero-u; ulazi klizanjem po x osi (kao na referenci),
      fade je samo pratnja */
   opacity: 0;
   visibility: hidden;
-  transform: translate(-28px, -50%);
+  transform: translate(-2.8rem, -50%);
   transition:
     transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.65s ease,
@@ -41,7 +41,7 @@
 .side-nav a {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 1rem;
   text-decoration: none;
   /* min 4.5:1 na #050505 (AA za 13px tekst) */
   color: rgba(255, 255, 255, 0.55);
@@ -49,9 +49,9 @@
 }
 
 .side-nav .diamond {
-  width: 8px;
-  height: 8px;
-  border: 1px solid currentColor;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0.1rem solid currentColor;
   transform: rotate(45deg);
 }
 
@@ -70,7 +70,7 @@
   }
 
   .bottom-strip {
-    font-size: 11px;
+    font-size: 1.1rem;
   }
 
   /* srednja stavka lomi strip u dva reda na uskim ekranima */

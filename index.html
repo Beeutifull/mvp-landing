@@ -55,24 +55,27 @@
 
 <section id="video" data-theme="dark">
   <div class="container">
-    <span class="label" data-reveal>Proof</span>
-    <h2 data-reveal>I built this production SaaS in 5 days. Watch how.</h2>
-    <div class="video-frame" data-reveal>
+    <!-- unutrašnji elementi: enter animacije (pin.js) voze njih, a izlazni
+         scrub spoljne blokove — bez deljenih targeta nema sudara. Label je
+         unutra (nosi i ugaone zagrade), spoljni div je samo meta izlaza -->
+    <div class="video-label"><span class="label"><span>Proof</span></span></div>
+    <h2>I built this production SaaS in 5 days. Watch how.</h2>
+    <div class="video-frame">
       <div class="video-chrome mono">
         <span class="dot"></span><span class="dot"></span><span class="dot"></span>
         [PLACEHOLDER: Loom embed]
       </div>
       <div class="video-body"></div>
     </div>
-    <a class="mono video-demo-link" href="#" data-reveal
-      >or click around the live demo yourself [PLACEHOLDER: demo link]</a
+    <a class="mono video-demo-link" href="#"
+      ><span>or click around the live demo yourself [PLACEHOLDER: demo link]</span></a
     >
   </div>
 </section>
 
 <section id="problem" data-theme="dark">
   <div class="container">
-    <span class="label" data-reveal>The problem</span>
+    <div class="problem-label"><span class="label"><span>The problem</span></span></div>
     <p class="problem-line">
       <span class="problem-slide"
         >You have a validated idea — maybe even an AI-built prototype.</span
@@ -94,13 +97,15 @@
 
 <section id="package" data-theme="dark">
   <div class="container">
-    <span class="label" data-reveal>The package</span>
-    <h2 data-reveal>The MVP Package</h2>
-    <p class="package-price" data-reveal>
-      $15,000 &middot; 21 days &middot; <span class="price-scope">fixed scope</span>
+    <!-- unutrašnji elementi za enter (pin.js), spoljni blokovi za izlaz -->
+    <div class="package-label"><span class="label"><span>The package</span></span></div>
+    <h2>The MVP Package</h2>
+    <p class="package-price">
+      <span>$15,000</span> <span>&middot; 21 days &middot;</span>
+      <span class="price-scope">fixed scope</span>
     </p>
     <div class="bento">
-      <div class="card" data-reveal>
+      <div class="card">
         <div class="card-scene" data-scene="ring" aria-hidden="true"></div>
         <h3>Product core</h3>
         <ul class="card-list">
@@ -109,7 +114,7 @@
           <li>Stripe payments — wired, tested, live</li>
         </ul>
       </div>
-      <div class="card" data-reveal>
+      <div class="card">
         <div class="card-scene" data-scene="gears" aria-hidden="true"></div>
         <h3>Engineering discipline</h3>
         <ul class="card-list">
@@ -118,7 +123,7 @@
           <li>Deploy + monitoring on your infrastructure</li>
         </ul>
       </div>
-      <div class="card" data-reveal>
+      <div class="card">
         <div class="card-scene" data-scene="orb" aria-hidden="true"></div>
         <h3>30 days of support</h3>
         <ul class="card-list">
@@ -128,8 +133,8 @@
         </ul>
       </div>
     </div>
-    <button class="mono not-included-link" type="button" data-reveal>
-      See what&rsquo;s not included
+    <button class="mono not-included-link" type="button">
+      <span>See what&rsquo;s not included</span>
     </button>
     <div
       class="modal"
@@ -173,7 +178,7 @@
 
 <section id="process" data-theme="dark">
   <div class="container">
-    <span class="label" data-reveal>Process</span>
+    <div class="process-label"><span class="label"><span>Process</span></span></div>
     <h2>
       <span class="reveal-mask"
         ><span class="reveal-line">21 days, start to finish</span></span
@@ -217,10 +222,10 @@
 
 <section id="compare" data-theme="dark">
   <div class="container">
-    <span class="label" data-reveal>Compare</span>
-    <h2 data-reveal>The honest math</h2>
+    <div class="compare-label"><span class="label"><span>Compare</span></span></div>
+    <h2>The honest math</h2>
     <div class="compare-math">
-      <p class="math-line" data-reveal>
+      <p class="math-line">
         <span class="math-muted">$40&ndash;60k</span>
         <span class="math-op">&minus;</span>
         <span class="math-mine">$15k fixed</span>
@@ -234,7 +239,7 @@
           >k+ stays in your runway</span
         >
       </p>
-      <p class="math-line" data-reveal>
+      <p class="math-line">
         <span class="math-muted">3+ months</span>
         <span class="math-op">&minus;</span>
         <span class="math-mine">21 days</span>
@@ -245,7 +250,7 @@
         >
       </p>
     </div>
-    <div class="compare-scroll" data-reveal>
+    <div class="compare-scroll">
       <table class="compare-table">
         <thead>
           <tr><th class="me-col">Me</th><th>Typical agency</th><th>DIY AI tools</th></tr>
@@ -261,22 +266,22 @@
 
 <section id="about" data-theme="dark">
   <div class="container about-grid">
-    <div data-reveal>
+    <div class="about-media">
       <div class="about-photo">[PLACEHOLDER: photo]</div>
       <p class="mono about-caption">[Placeholder: name] &mdash; Belgrade</p>
     </div>
-    <div>
-      <span class="label" data-reveal>About</span>
-      <p class="about-statement" data-reveal>
+    <div class="about-copy">
+      <div class="about-label"><span class="label"><span>About</span></span></div>
+      <p class="about-statement">
         Senior engineer, <span class="about-accent">ex&#8209;Sportradar</span>
         &mdash; real-time systems for millions of users.
       </p>
-      <ul class="mono about-facts" data-reveal>
+      <ul class="mono about-facts">
         <li>Based in Belgrade (CET)</li>
         <li>Registered business</li>
         <li>Contract + invoice, every project</li>
       </ul>
-      <p class="about-links" data-reveal>
+      <p class="about-links">
         <a class="label" href="#">[Placeholder: LinkedIn]</a>
         <a class="label" href="#">[Placeholder: GitHub]</a>
       </p>
@@ -285,9 +290,18 @@
 </section>
 
 <section id="faq" data-theme="dark">
-  <div class="container">
-    <span class="label" data-reveal>FAQ</span>
-    <div class="faq-list" data-reveal>
+  <div class="container faq-grid">
+    <div class="faq-intro">
+      <div class="faq-label"><span class="label"><span>FAQ</span></span></div>
+      <h2>Straight answers</h2>
+      <p class="faq-sub">
+        Five questions every founder asks first.
+      </p>
+      <p class="faq-cta">
+        <a class="label" href="#final-cta">Still curious? Book a call</a>
+      </p>
+    </div>
+    <div class="faq-list">
       <div class="faq-item">
         <button class="faq-q" aria-expanded="false" aria-controls="faq-a-1"><span>What if my scope is bigger than 3 features?</span><span class="mono faq-icon">[+]</span></button>
         <div class="faq-a" id="faq-a-1"><p>We scope the leanest launchable version on the intro call. Everything else becomes a Phase 2 add-on — delivered post-launch, priced up front.</p></div>
@@ -313,18 +327,15 @@
 </section>
 
 <section id="final-cta" data-theme="dark" class="glow-edges">
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Ship in 21 days &middot;&nbsp;</span><span>Ship in 21 days &middot;&nbsp;</span>
-      <span>Ship in 21 days &middot;&nbsp;</span><span>Ship in 21 days &middot;&nbsp;</span>
-      <span>Ship in 21 days &middot;&nbsp;</span><span>Ship in 21 days &middot;&nbsp;</span>
-    </div>
-  </div>
   <div class="container cta-inner">
-    <h2 data-reveal>Ready to turn your prototype into a product?</h2>
-    <a class="btn-cta" href="#" data-reveal>Book a 30-min intro call</a>
-    <div class="calendly-slot mono" data-reveal>[PLACEHOLDER: Calendly embed]</div>
-    <p class="cta-fallback" data-reveal>
+    <h2>Ready to turn your prototype into a product?</h2>
+    <!-- omotač za enter animaciju: inline transform na samom dugmetu bi
+         pregazio CSS hover lift (ista zamka kao hero intro) -->
+    <div class="cta-wrap">
+      <a class="btn-cta" href="#">Book a 30-min intro call</a>
+    </div>
+    <div class="calendly-slot mono">[PLACEHOLDER: Calendly embed]</div>
+    <p class="cta-fallback">
       Not ready for a call? Email me your prototype link — I'll send back a free
       3-point assessment.
     </p>

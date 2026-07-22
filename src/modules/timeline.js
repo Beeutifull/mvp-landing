@@ -59,67 +59,10 @@ export function initTimeline() {
     return;
   }
 
-  // kad Spline traka menja SVG (desktop): orkestrirani ulazak sekcije —
-  // naslov (masked slide-up kao hero) → traka se otkriva sleva nadesno
-  // (light-sweep maskom) → kolone izrastaju redom dok ih front prolazi.
-  // Animiraju se samo transform/opacity/mask-position; maska se skida sa
-  // canvasa čim odigra, pa posle ulaska nema trajnog render troška.
-  if (!document.documentElement.classList.contains('no-spline')) {
-    const scene = document.querySelector('.timeline-scene');
-    const h2Line = document.querySelector('#process h2 .reveal-line');
-
-    // mekana ivica sweep-a: gradijent 3x širine elementa, pomera se samo
-    // mask-position (100% → 0% = front putuje sleva nadesno)
-    const GRAD = 'linear-gradient(90deg, #000 35%, transparent 65%)';
-    const MASK_PROPS =
-      'webkitMaskImage,maskImage,webkitMaskSize,maskSize,' +
-      'webkitMaskRepeat,maskRepeat,webkitMaskPosition,maskPosition';
-    gsap.set(scene, {
-      webkitMaskImage: GRAD,
-      maskImage: GRAD,
-      webkitMaskSize: '300% 100%',
-      maskSize: '300% 100%',
-      webkitMaskRepeat: 'no-repeat',
-      maskRepeat: 'no-repeat',
-      webkitMaskPosition: '100% 0%',
-      maskPosition: '100% 0%',
-    });
-    if (h2Line) gsap.set(h2Line, { yPercent: 130 });
-    gsap.set(markers, { y: 24, autoAlpha: 0 });
-
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: '#process', start: 'top 60%' },
-    });
-    if (h2Line) {
-      tl.to(h2Line, { yPercent: 0, duration: 0.9, ease: 'power4.out' }, 0);
-    }
-    tl.to(
-      scene,
-      {
-        webkitMaskPosition: '0% 0%',
-        maskPosition: '0% 0%',
-        duration: 1.6,
-        ease: 'power2.inOut',
-        onComplete: () => gsap.set(scene, { clearProps: MASK_PROPS }),
-      },
-      0.4,
-    );
-    markers.forEach((marker, i) => {
-      tl.to(
-        marker,
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.5,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity,visibility',
-        },
-        0.7 + i * 0.22,
-      );
-      tl.add(() => marker.classList.add('is-lit'), 0.9 + i * 0.22);
-    });
-    return;
-  }
+  // sa Spline trakom ceo ulaz/izlaz sekcije vozi pin.js kroz pinned
+  // scrub (light-sweep maska, kolone, is-lit) — ovde ostaje samo SVG
+  // lenjir fallback za html.no-spline
+  if (!document.documentElement.classList.contains('no-spline')) return;
 
   const ticks = buildTicks(svg, markers);
 

@@ -11,6 +11,37 @@ import { prefersReducedMotion, isDesktop } from './motion.js';
 const BG_SCENE = '/bg-grain.splinecode';
 const HERO_SCENE = '/retro-hero.splinecode';
 
+// most ka pin.js: hero izlazni scrub vozi ogledalo intro rampe svetla
+// (sphere/base se upišu kad scena stigne; cancelRamp gasi intro rampu
+// ako izlaz preuzme svetlo dok ona još traje)
+export const heroBridge = { sphere: null, base: null, cancelRamp: false };
+
+// UI skala (rem sistem u tokens.css): 1 na referenci 1512, raste sa
+// ekranom. Ortografske kamere scena ne znaju za CSS skalu — veći canvas
+// znači ŠIRI kadar (objekti relativno sitniji), pa se svaki zoom množi
+// skalom da kadar ostane identičan referentnom. Resize reprimeni sve.
+let cachedUiScale = 1;
+const syncUiScale = () => {
+  cachedUiScale =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) / 10;
+};
+const uiScale = () => cachedUiScale;
+
+const scaledZooms = [];
+function applyScaledZoom(app, base) {
+  app.setZoom(base * uiScale());
+  scaledZooms.push({ app, base });
+}
+
+let zoomRaf = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(zoomRaf);
+  zoomRaf = requestAnimationFrame(() => {
+    syncUiScale();
+    scaledZooms.forEach(({ app, base }) => app.setZoom(base * uiScale()));
+  });
+});
+
 // scene u bento karticama (korisnikovi remix exporti, self-hosted);
 // filter farba original (čelik/plava) u naš lime, hide skida tekstove
 const CARD_SCENES = [
@@ -157,15 +188,18 @@ async function mountBackground(Application) {
   const cam = app._camera;
   // y podignut sa izmerenih 1350: ortho kamera se time samo translira,
   // pa silueta blob-a (koja se talasa) tone ispod donje ivice kadra i
-  // ne može da upadne kao "brdo" ni u najvišoj fazi morfovanja
+  // ne može da upadne kao "brdo" ni u najvišoj fazi morfovanja.
+  // zoom × uiScale: ambijent (grain/glow) drži isti relativni kadar na
+  // svim rezolucijama — pin ide svaki frejm pa resize hvata usput.
   const CAM_END = { x: -5, y: 1500, z: -1, zoom: 7.0603 };
   const pinCamera = () => {
     if (!cam) return;
     cam.position.x = CAM_END.x;
     cam.position.y = CAM_END.y;
     cam.position.z = CAM_END.z;
-    if (cam.zoom !== CAM_END.zoom) {
-      cam.zoom = CAM_END.zoom;
+    const targetZoom = CAM_END.zoom * uiScale();
+    if (cam.zoom !== targetZoom) {
+      cam.zoom = targetZoom;
       if (cam.updateProjectionMatrix) cam.updateProjectionMatrix();
     }
   };
@@ -188,6 +222,8 @@ export function initSpline() {
     document.documentElement.classList.add('no-spline');
     return;
   }
+
+  syncUiScale();
 
   window.addEventListener(
     'load',
@@ -234,7 +270,7 @@ export function initSpline() {
         // originalni ugao kamere se NE dira (pomeranje otkriva bočne
         // krajeve staklenih traka); jedino zoom-out da cela formacija
         // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
-        app.setZoom(0.42);
+        applyScaledZoom(app, 0.42);
         // bez globalnog mouse trackinga — kadar identičan za sve posete
         if (app.setGlobalEvents) app.setGlobalEvents(false);
         app.setBackgroundColor('rgba(0,0,0,0)');
@@ -252,6 +288,8 @@ export function initSpline() {
         const base = sphere
           ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
           : null;
+        heroBridge.sphere = sphere;
+        heroBridge.base = base;
         const REVEAL_DELAY_MS = 500;
         const RAMP_MS = 3000;
         const reveal = () => {
@@ -269,6 +307,8 @@ export function initSpline() {
           if (!sphere) return;
           const t0 = performance.now();
           const ramp = (now) => {
+            // izlazni scrub (pin.js) je preuzeo svetlo — rampa se povlači
+            if (heroBridge.cancelRamp) return;
             const t = Math.min((now - t0) / RAMP_MS, 1);
             const k = 0.3 + 0.7 * (1 - Math.pow(1 - t, 3)); // ease-out cubic
             sphere.scale.x = base.x * k;
@@ -319,7 +359,7 @@ export function initSpline() {
               .forEach((o) => {
                 o.visible = false;
               });
-            if (cfg.zoom) app.setZoom(cfg.zoom);
+            if (cfg.zoom) applyScaledZoom(app, cfg.zoom);
             if (cfg.tune) cfg.tune(app);
             if (app.setGlobalEvents) app.setGlobalEvents(false);
             app.setBackgroundColor('rgba(0,0,0,0)');

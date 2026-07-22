@@ -1,6 +1,8 @@
+/* pun-viewport pin tretman: deljeno pravilo u base.css */
+
 .about-grid {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 32rem 1fr;
   gap: var(--space-gutter);
   align-items: start;
 }
@@ -20,27 +22,38 @@
 .about-photo::after {
   content: '';
   position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 2px solid var(--accent);
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0.2rem solid var(--accent);
 }
 
+/* --photo-spread vodi "viewfinder" uglove (pin.js enter): 0 = skupljeni
+   u centru okvira, 1 (default) = na svojim uglovima. Ista mehanika kao
+   --label-spread, samo u razmeri fotografije (320×400). */
 .about-photo::before {
-  top: -6px;
-  left: -6px;
+  top: -0.6rem;
+  left: -0.6rem;
   border-right: none;
   border-bottom: none;
+  transform: translate(
+    calc((1 - var(--photo-spread, 1)) * 15.5rem),
+    calc((1 - var(--photo-spread, 1)) * 19.5rem)
+  );
 }
 
 .about-photo::after {
-  bottom: -6px;
-  right: -6px;
+  bottom: -0.6rem;
+  right: -0.6rem;
   border-left: none;
   border-top: none;
+  transform: translate(
+    calc((1 - var(--photo-spread, 1)) * -15.5rem),
+    calc((1 - var(--photo-spread, 1)) * -19.5rem)
+  );
 }
 
 #about p {
-  margin-top: 20px;
+  margin-top: 2rem;
   max-width: 52ch;
 }
 
@@ -48,12 +61,13 @@
    mono činjenice sa dijamantima → bracket linkovi. Ista količina
    sadržaja, samo raspoređena po glasnoći. */
 .about-statement {
+  /* mobilni fluid clamp; desktop zaključan na referencu kroz rem */
   font-size: clamp(26px, 2.6vw, 40px);
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.015em;
   max-width: 24ch;
-  margin-top: 24px;
+  margin-top: 2.4rem;
 }
 
 .about-accent {
@@ -64,14 +78,14 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
-  margin-top: 28px;
+  gap: 1.2rem 3.2rem;
+  margin-top: 2.8rem;
   color: var(--muted);
 }
 
 .about-facts li {
   position: relative;
-  padding-left: 18px;
+  padding-left: 1.8rem;
 }
 
 .about-facts li::before {
@@ -79,32 +93,28 @@
   position: absolute;
   left: 0;
   top: 0.4em;
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--accent);
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 0.1rem solid var(--accent);
   transform: rotate(45deg);
 }
 
 .about-links {
-  margin-top: 36px;
+  margin-top: 3.6rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-}
-
-.about-links .label {
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-
-.about-links .label:hover,
-.about-links .label:focus-visible {
-  background: rgba(82, 216, 39, 0.12);
+  gap: 1.2rem;
 }
 
 .about-caption {
   color: var(--muted);
-  margin-top: 14px;
+  margin-top: 1.4rem;
+}
+
+@media (min-width: 1024px) {
+  .about-statement {
+    font-size: 3.93rem; /* bilo clamp(26px, 2.6vw, 40px) @1512 */
+  }
 }
 
 /* kad stigne prava fotografija: grayscale u miru, boja na hover */

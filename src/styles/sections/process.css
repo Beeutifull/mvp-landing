@@ -1,6 +1,8 @@
+/* pun-viewport pin tretman: deljeno pravilo u base.css */
+
 #process h2 {
   font-size: var(--step-h2);
-  margin: 24px 0 64px;
+  margin: 2.4rem 0 6.4rem;
 }
 
 .timeline {
@@ -14,8 +16,8 @@
   /* kamera scene drži traku u donjoj polovini kadra — viši slot sa
      negativnim marginama "uvlači" prazan vrh canvasa pod naslov, a levi
      rep trake (koji se spušta) dobija prostor da ne bude odsečen */
-  height: 400px;
-  margin: -160px 0 30px;
+  height: 40rem;
+  margin: -16rem 0 3rem;
   /* crno telo trake se utapa u pozadinu — isti trik kao hero */
   mix-blend-mode: screen;
   pointer-events: none;
@@ -37,7 +39,7 @@ html:not(.no-spline) #process-svg {
 
 #process-svg {
   width: 100%;
-  height: 80px;
+  height: 8rem;
 }
 
 .timeline-path {
@@ -61,7 +63,7 @@ html:not(.no-spline) #process-svg {
 .timeline-steps {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  gap: 1.2rem;
   list-style: none;
   color: var(--muted);
 }
@@ -70,22 +72,22 @@ html:not(.no-spline) #process-svg {
   content: '\25C7'; /* ◇ */
   display: block;
   color: var(--muted);
-  margin-bottom: 12px;
+  margin-bottom: 1.2rem;
 }
 
 /* dan-broj je najglasniji element kolone — sekcija je o danima, pa dani
    nose dizajn (isti tretman kao S/M/L sidra u modalu, samo krupnije) */
 .step-day {
   display: block;
-  font-size: 26px;
+  font-size: 2.6rem;
   letter-spacing: 0.04em;
-  margin-bottom: 6px;
+  margin-bottom: 0.6rem;
   transition: color 0.4s ease;
 }
 
 .step-title {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 0.8rem;
   transition: color 0.4s ease;
 }
 
@@ -93,7 +95,7 @@ html:not(.no-spline) #process-svg {
 .step-desc {
   display: block;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 1.4rem;
   line-height: 1.5;
   letter-spacing: 0;
   text-transform: none;

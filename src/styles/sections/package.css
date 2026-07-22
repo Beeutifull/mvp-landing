@@ -3,16 +3,18 @@
    kao snažna sub-linija (pola display veličine — dovoljno da je drugi
    najglasniji element sekcije, a nedvosmisleno podređena naslovu);
    "fixed scope" u lime akcentu je poslednji naglasak pre kartica. */
+/* pun-viewport pin tretman: deljeno pravilo u base.css */
+
 #package h2 {
   font-size: var(--step-h2);
-  margin: 24px 0 0;
+  margin: 2.4rem 0 0;
 }
 
 .package-price {
   font-size: calc(var(--step-h2) * 0.5);
   line-height: 1.1;
   letter-spacing: -0.015em;
-  margin: 12px 0 56px;
+  margin: 1.2rem 0 5.6rem;
 }
 
 .price-scope {
@@ -25,32 +27,32 @@
   /* svi redovi iste visine — bez ovoga red sa CI terminalom naraste,
      a prvi ostane zbijen, pa mreža deluje neusklađeno */
   grid-auto-rows: 1fr;
-  gap: 16px;
+  gap: 1.6rem;
 }
 
 .card {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 28px;
+  border: 0.1rem solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.2rem;
+  padding: 2.8rem;
   background: rgba(255, 255, 255, 0.04);
 }
 
 .card h3 {
-  font-size: 20px;
-  margin-bottom: 10px;
+  font-size: 2rem;
+  margin-bottom: 1rem;
 }
 
 .card p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1.6rem;
 }
 
 /* slot za Spline scenu na vrhu kartice — rezervisan prostor i pre nego
    što scena stigne, da layout ne skače pri ubacivanju */
 .card-scene {
-  height: 200px;
-  border-radius: 8px;
-  margin-bottom: 20px;
+  height: 20rem;
+  border-radius: 0.8rem;
+  margin-bottom: 2rem;
   background:
     radial-gradient(60% 55% at 50% 60%, rgba(82, 216, 39, 0.07), transparent 70%),
     #0a0a0a;
@@ -68,13 +70,13 @@
 .card-list {
   list-style: none;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 1.5rem;
   display: grid;
-  gap: 8px;
+  gap: 0.8rem;
 }
 
 .card-list li {
-  padding-left: 18px;
+  padding-left: 1.8rem;
   position: relative;
 }
 
@@ -83,23 +85,23 @@
   position: absolute;
   left: 0;
   top: 0.55em;
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--accent);
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 0.1rem solid var(--accent);
   transform: rotate(45deg);
 }
 
 /* not-included + add-ons žive u modalu — sekcija time staje u viewport, a
    informacija ostaje na klik udaljena. Okidač je tih tekstualni link. */
 .not-included-link {
-  margin-top: 28px;
+  margin-top: 2.8rem;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
   color: var(--accent);
   text-decoration: underline;
-  text-underline-offset: 4px;
+  text-underline-offset: 0.4rem;
   text-decoration-color: rgba(82, 216, 39, 0.4);
   transition: text-decoration-color 0.2s ease;
 }
@@ -115,7 +117,7 @@
   z-index: 40;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 2.4rem;
   /* dok obrnuta koreografija zatvaranja traje modal je još u DOM toku —
      klikovi tada moraju da prolaze do stranice */
   pointer-events: none;
@@ -141,8 +143,8 @@
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(0.7rem);
+  -webkit-backdrop-filter: blur(0.7rem);
   opacity: 0;
   transition: opacity 0.35s ease 0.6s;
 }
@@ -154,7 +156,7 @@
 
 .modal-panel {
   position: relative;
-  max-width: 560px;
+  max-width: 56rem;
   width: 100%;
   /* tih lime dah iz ugla uz lime ivicu — ista logika kao card-scene bg */
   background:
@@ -164,22 +166,22 @@
       transparent 60%
     ),
     #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-left: 2px solid var(--accent);
-  border-radius: 12px;
-  padding: 40px 44px 44px;
-  clip-path: inset(0 100% 0 0 round 12px);
+  border: 0.1rem solid rgba(255, 255, 255, 0.14);
+  border-left: 0.2rem solid var(--accent);
+  border-radius: 1.2rem;
+  padding: 4rem 4.4rem 4.4rem;
+  clip-path: inset(0 100% 0 0 round 1.2rem);
   transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.15s;
 }
 
 .modal.is-open .modal-panel {
-  clip-path: inset(0 0 0 0 round 12px);
+  clip-path: inset(0 0 0 0 round 1.2rem);
   transition: clip-path 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.55s;
 }
 
 .modal-panel > * {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(1rem);
   transition:
     opacity 0.25s ease,
     transform 0.25s ease;
@@ -206,11 +208,11 @@
 
 .modal-close {
   position: absolute;
-  top: 20px;
-  right: 24px;
+  top: 2rem;
+  right: 2.4rem;
   background: none;
   border: none;
-  padding: 4px;
+  padding: 0.4rem;
   cursor: pointer;
   color: var(--muted);
   transition: color 0.2s ease;
@@ -223,8 +225,8 @@
 
 /* programski fokus po otvaranju ume da izvuče UA plavi ring — na brend */
 .modal-close:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 4px;
+  outline: 0.1rem solid var(--accent);
+  outline-offset: 0.4rem;
 }
 
 /* hijerarhija u modalu: lime label (najtiši) → stavke kao glavni sadržaj
@@ -236,15 +238,15 @@
 
 .not-included-list {
   list-style: none;
-  margin-top: 24px;
+  margin-top: 2.4rem;
   color: rgba(255, 255, 255, 0.87);
-  font-size: 17px;
+  font-size: 1.7rem;
   display: grid;
-  gap: 14px;
+  gap: 1.4rem;
 }
 
 .not-included-list li {
-  padding-left: 20px;
+  padding-left: 2rem;
   position: relative;
 }
 
@@ -253,16 +255,16 @@
   position: absolute;
   left: 0;
   top: 0.5em;
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--accent);
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 0.1rem solid var(--accent);
   transform: rotate(45deg);
 }
 
 .addons {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 2.8rem;
+  padding-top: 2.4rem;
+  border-top: 0.1rem solid rgba(255, 255, 255, 0.1);
 }
 
 .addons-label {
@@ -273,14 +275,14 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
-  margin-top: 14px;
+  gap: 1.2rem 3.2rem;
+  margin-top: 1.4rem;
   color: rgba(255, 255, 255, 0.87);
 }
 
 .addons-tiers .tier {
   color: var(--accent);
-  margin-right: 8px;
+  margin-right: 0.8rem;
 }
 
 @media (max-width: 1023px) {

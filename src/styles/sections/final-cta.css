@@ -3,21 +3,36 @@
   padding-top: 0;
 }
 
-.marquee {
-  overflow: hidden;
-  white-space: nowrap;
-  padding: 32px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: var(--space-section);
-}
+/* pun viewport za pin (pin.js, isti breakpoint kao ostale sekcije):
+   cta-inner se centrira, razmaci stegnuti da celina stane u ekran */
+@media (min-width: 1024px) {
+  #final-cta {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 4.8rem;
+  }
 
-.marquee-track {
-  display: inline-flex;
-  font-size: var(--step-h2);
-  font-style: italic;
-  font-weight: 700;
-  color: var(--accent);
-  will-change: transform;
+  #final-cta .container {
+    width: 100%;
+  }
+
+  #final-cta .cta-inner {
+    margin-block: auto;
+  }
+
+  #final-cta .cta-inner h2 {
+    margin-bottom: 3.2rem;
+  }
+
+  #final-cta .calendly-slot {
+    margin-top: 3.2rem;
+    min-height: 28rem;
+  }
+
+  #final-cta .cta-fallback {
+    margin-top: 2.4rem;
+  }
 }
 
 .cta-inner {
@@ -28,22 +43,22 @@
 .cta-inner h2 {
   font-size: var(--step-h2);
   max-width: 18ch;
-  margin: 0 auto 40px;
+  margin: 0 auto 4rem;
 }
 
 .calendly-slot {
-  margin: 48px auto 0;
-  max-width: 720px;
-  min-height: 320px;
+  margin: 4.8rem auto 0;
+  max-width: 72rem;
+  min-height: 32rem;
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
+  border: 0.1rem dashed rgba(255, 255, 255, 0.25);
+  border-radius: 1.2rem;
   color: var(--muted);
 }
 
 .cta-fallback {
-  margin-top: 40px;
+  margin-top: 4rem;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1.6rem;
 }

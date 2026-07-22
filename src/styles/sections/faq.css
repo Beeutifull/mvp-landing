@@ -1,10 +1,65 @@
-.faq-list {
-  margin-top: 40px;
-  max-width: 860px;
+/* pun-viewport pin tretman: deljeno pravilo u base.css */
+
+/* dve kolone: levo sticky sidro (naslov + CTA most), desno akordeon */
+.faq-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: var(--space-gutter);
+  align-items: start;
 }
 
+.faq-intro {
+  position: sticky;
+  top: 12rem;
+}
+
+#faq h2 {
+  font-size: var(--step-h2);
+  margin: 2.4rem 0 1.6rem;
+}
+
+.faq-sub {
+  color: var(--muted);
+  max-width: 26ch;
+}
+
+.faq-cta {
+  margin-top: 4rem;
+}
+
+.faq-list {
+  max-width: 86rem;
+}
+
+/* konstantan levi padding + transparentna ivica: otvoren item dobije lime
+   ivicu bez layout skoka */
 .faq-item {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 0.1rem solid rgba(255, 255, 255, 0.14);
+  border-left: 0.2rem solid transparent;
+  padding-left: 2rem;
+  transition: border-left-color 0.3s ease;
+}
+
+.faq-item:has(.faq-q[aria-expanded='true']) {
+  border-left-color: var(--accent);
+}
+
+.faq-q span:first-child {
+  transition: color 0.3s ease;
+}
+
+.faq-q[aria-expanded='true'] span:first-child {
+  color: var(--accent);
+}
+
+@media (max-width: 1023px) {
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .faq-intro {
+    position: static;
+  }
 }
 
 .faq-q {
@@ -12,16 +67,18 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
+  gap: 2.4rem;
   background: none;
   border: none;
   font: inherit;
   color: inherit;
   text-align: left;
-  padding: 24px 0;
+  padding: 2.4rem 0;
   cursor: pointer;
-  font-weight: 700;
-  font-size: 20px;
+  /* 500 kao hero/problem izjave — "eleganciju nosi veličina, ne debljina";
+     kontrast prema odgovoru drži razlika 500 vs 300, ne bold */
+  font-weight: 500;
+  font-size: 2rem;
 }
 
 .faq-icon {
@@ -34,8 +91,10 @@
   height: 0;
 }
 
+/* odgovor: tanak i beo — kontrast prema debelom lime pitanju */
 .faq-a p {
-  padding-bottom: 24px;
-  color: var(--muted);
+  padding-bottom: 2.4rem;
+  color: var(--text);
+  font-weight: 300;
   max-width: 60ch;
 }

@@ -23,7 +23,7 @@
   position: absolute;
   /* canvas proširen van vidljivog polja da translate/zoom nikad ne
      uvuku njegove ivice u kadar (horizontalni rez sa vrha) */
-  inset: -220px -100px -120px 0;
+  inset: -22rem -10rem -12rem 0;
   z-index: 0;
   pointer-events: none;
   /* skriven dok se scena ne konfiguriše (svetlo na 0) — intro pruga
@@ -51,5 +51,5 @@
      odsjaj staklene ploče u crnu pozadinu, pruge ostaju svetle;
      translate pozicionira formaciju (kamera se ne dira) */
   filter: hue-rotate(70deg) saturate(1.25) contrast(1.85) brightness(0.72);
-  transform: translate(-150px, calc(10% + 170px));
+  transform: translate(-15rem, calc(10% + 17rem));
 }

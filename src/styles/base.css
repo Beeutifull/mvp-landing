@@ -28,7 +28,7 @@ section {
 /* na desktopu side-nav dobija svoju traku — sadržaj ne ide pod njega */
 @media (min-width: 1024px) {
   section {
-    padding-inline: max(var(--space-gutter), 13vw);
+    padding-inline: max(var(--space-gutter), 19.66rem); /* bilo 13vw @1512 */
   }
 }
 
@@ -71,7 +71,7 @@ section[data-theme='dark'] {
 }
 
 .container {
-  max-width: 1320px;
+  max-width: 132rem;
   margin-inline: auto;
 }
 
@@ -84,23 +84,30 @@ section[data-theme='dark'] {
   color: var(--accent);
   display: inline-block;
   position: relative;
-  padding: 6px 12px;
+  padding: 0.6rem 1.2rem;
 }
 
 .label::before,
 .label::after {
   content: '';
   position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--accent);
+  width: 1rem;
+  height: 1rem;
+  border: 0.1rem solid var(--accent);
 }
 
+/* --label-spread vodi razmicanje zagradica (pin.js intro): 0 = skupljene
+   u sredini, 1 (default) = na svojim uglovima. Statični labeli ne
+   postavljaju promenljivu pa transform ispadne translate(0, 0). */
 .label::before {
   top: 0;
   left: 0;
   border-right: none;
   border-bottom: none;
+  transform: translate(
+    calc((1 - var(--label-spread, 1)) * 2.4rem),
+    calc((1 - var(--label-spread, 1)) * 0.7rem)
+  );
 }
 
 .label::after {
@@ -108,6 +115,45 @@ section[data-theme='dark'] {
   right: 0;
   border-left: none;
   border-top: none;
+  transform: translate(
+    calc((1 - var(--label-spread, 1)) * -2.4rem),
+    calc((1 - var(--label-spread, 1)) * -0.7rem)
+  );
+}
+
+/* pinovane sekcije (pin.js): pun viewport + centriran sadržaj, samo na
+   desktopu gde pin postoji. Tačno 100vh (ne min-height) da flex centrira
+   u vidljivom kadru; standardni section padding je za sekcije u toku,
+   pinovan slide treba samo malu zaštitnu zonu. #hero ima svoj tretman u
+   hero.css, #final-cta svoju varijantu u final-cta.css. Container kao
+   flex item sa auto marginama bi se skupio na širinu sadržaja (a ona ume
+   da zavisi od SplitText stanja naslova) — width: 100% vraća ponašanje
+   običnog bloka. */
+@media (min-width: 1024px) {
+  :is(#video, #problem, #package, #process, #compare, #about, #faq) {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 4.8rem;
+    padding-bottom: 4.8rem;
+  }
+
+  :is(#video, #problem, #package, #process, #compare, #about, #faq, #final-cta)
+    .container {
+    width: 100%;
+  }
+}
+
+/* label kao link (About, FAQ CTA most): lime popuna na hover */
+a.label {
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+a.label:hover,
+a.label:focus-visible {
+  background: rgba(82, 216, 39, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {

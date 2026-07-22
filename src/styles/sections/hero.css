@@ -4,17 +4,19 @@
   align-items: center;
   /* kompaktnija vertikala: CTA mora biti iznad folda,
      a fiksni bottom-strip ne sme da gazi trust strip;
-     veći bottom padding diže copy ~15px iznad geometrijskog centra —
+     veći bottom padding diže copy ~1.5rem iznad geometrijskog centra —
      blaga optička korekcija za fiksni bottom-strip */
-  padding-top: clamp(56px, 8vh, 112px);
-  padding-bottom: calc(clamp(72px, 8vh, 104px) + 30px);
+  /* vh sredina ostaje (disanje po visini prozora, postojeće ponašanje) —
+     samo granice prelaze u rem skalu */
+  padding-top: clamp(5.6rem, 8vh, 11.2rem);
+  padding-bottom: calc(clamp(7.2rem, 8vh, 10.4rem) + 3rem);
 }
 
 /* side-nav je u hero-u skriven, pa hero ne treba široku levu traku —
    copy ide bliže ivici i cela kompozicija je centrirana */
 @media (min-width: 1024px) {
   #hero {
-    padding-left: max(var(--space-gutter), 7vw);
+    padding-left: max(var(--space-gutter), 10.58rem); /* bilo 7vw @1512 */
   }
 }
 
@@ -33,7 +35,7 @@
   font-size: var(--step-h1);
   font-weight: 500;
   line-height: 1.06;
-  margin: 16px 0 24px;
+  margin: 1.6rem 0 2.4rem;
   /* prelom u dva reda garantuju reveal-mask blokovi (svaka linija je svoj
      block); max-width ovde ne sme da postoji — clip-path maske bi odsekao
      tekst koji ga pređe */
@@ -42,7 +44,7 @@
 /* desktop: "A production-grade" ne sme da pukne na crtici. Tekst prirodno
    traži 10.25em, pa font prati širinu copy kolone (100cqw / 10.25 ≈ 9.7cqw)
    umesto viewporta — na tesnim kolonama se spusti koji piksel i linija uvek
-   stane cela. Ispod 1024px (jedna kolona) prelom je prirodan kao do sada. */
+   stane cela. Ispod 102.4rem (jedna kolona) prelom je prirodan kao do sada. */
 @media (min-width: 1024px) {
   .hero-copy {
     container-type: inline-size;
@@ -59,7 +61,7 @@
 
 /* masked reveal: svaka linija u svom "prozoru" — tekst klizi odozdo u
    kadar, bez fade-a. Maska je clip-path (ne overflow!) jer promena
-   overflow-a menja margin-collapse geometriju i pomeri layout ~5px kad
+   overflow-a menja margin-collapse geometriju i pomeri layout ~0.5rem kad
    se maske otvore na kraju. clip-path ne utiče na layout. Vertikalni
    padding + negativna margina daju prostor descenderima (g, y, p). */
 .reveal-mask {
@@ -86,32 +88,32 @@
   font-size: calc(var(--step-body) * 0.95);
   font-weight: 300;
   color: var(--muted);
-  margin-bottom: 20px;
+  margin-bottom: 2rem;
 }
 
 .hero-trust {
   color: var(--accent);
-  margin-bottom: 28px;
+  margin-bottom: 2.8rem;
 }
 
 .btn-cta {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 1.5rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   text-decoration: none;
   color: #050505;
   /* gradijent u duhu pruga: svetlija → tamnija stripe-zelena */
   background: linear-gradient(120deg, #66e63c, #3da31e);
-  padding: 18px 36px;
-  border-radius: 4px;
+  padding: 1.8rem 3.6rem;
+  border-radius: 0.4rem;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .btn-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 32px rgba(82, 216, 39, 0.45);
+  transform: translateY(-0.2rem);
+  box-shadow: 0 0 3.2rem rgba(82, 216, 39, 0.45);
 }
 
 html.no-spline .glow-edges::before {

@@ -1,23 +1,33 @@
+/* pun-viewport pin tretman: deljeno pravilo u base.css */
+
 #problem .problem-line {
   /* manje od h2 i lakše od 700 — tri pasusa moraju zajedno da stanu
-     u viewport, a 72px/bold je delovalo preglomazno; 500 kao hero h1,
+     u viewport, a 7.2rem/bold je delovalo preglomazno; 500 kao hero h1,
      600 je bilo pretamno u masi od tri pasusa */
+  /* mobilni fluid clamp; desktop zaključan na referencu kroz rem */
   font-size: clamp(28px, 3.4vw, 50px);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.015em;
   max-width: 30ch;
-  margin-top: 32px;
+  margin-top: 3.2rem;
 }
 
 #problem .problem-line:nth-child(3) {
   color: var(--accent);
 }
 
-/* maska za horizontalni slide: pasus je "prozor" (clip-path ne utiče
-   na layout), unutrašnji span uklizava sleva/zdesna kroz GSAP */
-#problem .problem-line {
-  clip-path: inset(0);
+@media (min-width: 1024px) {
+  #problem .problem-line {
+    font-size: 5rem; /* cap 50 aktivan @1512 */
+  }
+}
+
+/* horizontalni slide se seče na ivici EKRANA, ne diva: sekcija (pun
+   viewport tokom pina) je maska, linije putuju u px preko cele širine.
+   overflow ujedno sprečava horizontalni scrollbar dok su van ekrana. */
+#problem {
+  overflow: hidden;
 }
 
 .problem-slide {

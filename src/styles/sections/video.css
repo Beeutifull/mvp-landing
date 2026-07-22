@@ -1,33 +1,36 @@
+/* pun-viewport pin tretman: deljeno pravilo u base.css */
+
 #video h2 {
   font-size: var(--step-h2);
   max-width: 20ch;
-  margin: 24px 0 40px;
+  margin: 2.4rem 0 4rem;
 }
 
 .video-frame {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
+  border: 0.1rem solid rgba(255, 255, 255, 0.14);
+  border-radius: 1.2rem;
   overflow: hidden;
   /* cela grupa (label + h2 + frame + demo link) mora da stane u jedan
-     viewport: 16:9 telo se budžetira na 100vh minus prostor za ostalo,
-     pa se širina izvodi iz te visine; frame je centriran da suženje na
-     širokim ekranima izgleda namerno, a ne zakinuto */
-  max-width: min(100%, calc((100vh - 390px) * 16 / 9));
+     viewport: 16:9 telo se budžetira na 100vh minus izmereno ostalo
+     (2×48 padding + 33 label + 225 h2 sa marginama + 41 link + 45 chrome
+     ≈ 440), pa se širina izvodi iz te visine; frame je centriran da
+     suženje na širokim ekranima izgleda namerno, a ne zakinuto */
+  max-width: min(100%, calc((100vh - 44rem) * 16 / 9));
   margin-inline: auto;
 }
 
 .video-chrome {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 0.8rem;
+  padding: 1.2rem 1.6rem;
+  border-bottom: 0.1rem solid rgba(255, 255, 255, 0.14);
   color: var(--muted);
 }
 
 .video-chrome .dot {
-  width: 10px;
-  height: 10px;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
 }
@@ -40,6 +43,6 @@
 .video-demo-link {
   display: block;
   text-align: center;
-  margin-top: 20px;
+  margin-top: 2rem;
   color: var(--accent);
 }

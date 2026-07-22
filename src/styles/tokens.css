@@ -1,3 +1,21 @@
+/* proporcionalna skala (awwwards tretman): dizajn je zaključan na
+   referencu 14" MBP (1512 logičkih px širine), 1rem = 10px na referenci,
+   pa je svaka rem vrednost čitljiva kao px÷10. Na većim ekranima sve
+   (tipografija, razmaci, borderi) raste istim faktorom — identičan
+   izgled, samo veći. min(širina, visina): 16:9 ekrani dobiju šire
+   margine umesto da sadržaj prelije visinski budžet 100vh sekcija;
+   max() zamrzava skalu ispod ~1280 širine. Mobilni (<1024) ostaje na
+   fiksnih 10px — njegov layout se ne skalira. */
+html {
+  font-size: 10px;
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: max(8.5px, min(100vw / 151.2, 100vh / 80));
+  }
+}
+
 :root {
   --font-display: 'Sora Variable', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -7,6 +25,7 @@
   --dark-accent: #52d827;
   --dark-muted: #8f8f8f;
 
+  /* mobilni (<1024): staro fluid ponašanje — clamp po vw */
   --step-h1: clamp(42px, 5.3vw, 84px);
   --step-h2: clamp(36px, 5.5vw, 72px);
   --step-body: clamp(18px, 1.4vw, 20px);
@@ -14,6 +33,20 @@
 
   --space-section: clamp(96px, 12vw, 180px);
   --space-gutter: clamp(20px, 4vw, 64px);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    /* desktop: tokeni zaključani na vrednosti izmerene na referenci
+       (1512) — fluidnost nosi rem skala, ne vw */
+    --step-h1: 8rem;
+    --step-h2: 7.2rem;
+    --step-body: 2rem;
+    --step-label: 1.3rem;
+
+    --space-section: 18rem;
+    --space-gutter: 6.05rem;
+  }
 }
 
 [data-theme='dark'] {
