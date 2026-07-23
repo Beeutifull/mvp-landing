@@ -1,5 +1,4 @@
 import gsap from 'gsap';
-import { rem } from './pins/lib.js';
 import { prefersReducedMotion } from './motion.js';
 
 export function initReveals() {
@@ -32,19 +31,4 @@ export function initReveals() {
       },
     });
   }
-
-  // ostale sekcije: reveal na scroll (y + fade). clearProps po završetku:
-  // zaostali inline transform (makar i identitet) pravi stacking context
-  // koji izoluje mix-blend-mode potomaka (npr. Spline traka u #process)
-  document.querySelectorAll('[data-reveal]').forEach((el) => {
-    if (el.closest('#hero')) return;
-    gsap.from(el, {
-      y: rem(48),
-      opacity: 0,
-      duration: 0.9,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-      scrollTrigger: { trigger: el, start: 'top 85%' },
-    });
-  });
 }

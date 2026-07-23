@@ -69,6 +69,6 @@ export const heroPin = {
   section: '#hero',
   // hero nema pojavu (intro na load-u u reveal.js) ni hold — ceo pin
   // je izlaz; produžen da ogledalo svetla ima prostora posle copy-ja
-  end: '+=75%',
+  end: '+=70%',
   exit: buildHeroExit,
 };

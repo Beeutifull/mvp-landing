@@ -1,4 +1,4 @@
-import '@fontsource-variable/sora';
+import './styles/fonts.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './styles/tokens.css';
@@ -9,7 +9,7 @@ import './styles/sections/video.css';
 import './styles/sections/problem.css';
 import './styles/sections/package.css';
 import './styles/sections/process.css';
-import './styles/sections/comparison.css';
+import './styles/sections/compare.css';
 import './styles/sections/about.css';
 import './styles/sections/faq.css';
 import './styles/sections/final-cta.css';
@@ -38,4 +38,3 @@ initTimeline();
 initTilt();
 initFaq();
 initModal();
-

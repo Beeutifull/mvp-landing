@@ -104,7 +104,13 @@ function buildProcessExit() {
     );
     tl.to(
       spans,
-      { y: rem(22), autoAlpha: 0, duration: 0.4, ease: 'power2.in', stagger: 0.06 },
+      {
+        y: rem(22),
+        autoAlpha: 0,
+        duration: 0.4,
+        ease: 'power2.in',
+        stagger: 0.06,
+      },
       at + 0.05,
     );
     tl.to(marker, { autoAlpha: 0, duration: 0.2, ease: 'none' }, at + 0.35);
@@ -126,7 +132,9 @@ function buildProcessExit() {
 
 export const processPin = {
   section: '#process',
-  end: '+=170%',
+  // zadržava tematski rewind ("vreme unazad") — jedini pun rewind koji
+  // ostaje; end blago skraćen za pacing
+  end: '+=150%',
   enter: buildProcessEnter,
   hold: 0.4,
   exit: buildProcessExit,

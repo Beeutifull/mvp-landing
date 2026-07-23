@@ -50,9 +50,7 @@ function buildProblemExit() {
         // linije): ceo element iza suprotne ivice ekrana + rezerva
         x: () => {
           const rect = slide.getBoundingClientRect();
-          return dir === -1
-            ? innerWidth - rect.left + 40
-            : -(rect.right + 40);
+          return dir === -1 ? innerWidth - rect.left + 40 : -(rect.right + 40);
         },
         duration: 1.2,
         ease: 'power2.in',
@@ -60,14 +58,19 @@ function buildProblemExit() {
       i * 0.12,
     );
   });
-  tl.to(labelWrap, { autoAlpha: 0, y: rem(-50), duration: 0.8, ease: 'power2.in' }, 0);
+  tl.to(
+    labelWrap,
+    { autoAlpha: 0, y: rem(-50), duration: 0.8, ease: 'power2.in' },
+    0,
+  );
   return tl;
 }
 
 export const problemPin = {
   section: '#problem',
   // pojava (~2.4) + drift razdvajanja (1.1) + hold + direkcioni izlaz
-  end: '+=170%',
+  // (izlaz je već brz/tematski — linije nastavljaju smer; end skraćen za pacing)
+  end: '+=140%',
   enter: buildProblemEnter,
   hold: 0.35,
   exit: buildProblemExit,

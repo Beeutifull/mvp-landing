@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { labelReveal, splitLines, rem } from './lib.js';
+import { labelReveal, openConverge, rem } from './lib.js';
 
 // video: "prozor se otvara" — zagradice labela se pojave skupljene pa se
 // razmaknu da naprave mesto tekstu; naslov masked slide-up potpisom kao
@@ -18,7 +18,9 @@ function buildVideoEnter() {
   const body = video.querySelector('.video-body');
   const linkInner = video.querySelector('.video-demo-link > span');
 
-  const split = splitLines(video.querySelector('h2'));
+  // dolazak naslova: converge (scale+fade iz blage daljine) — drugačiji
+  // downbeat od masked slide-up-a susednih sekcija
+  const head = openConverge(video.querySelector('h2'));
 
   gsap.set(frame, { borderColor: 'rgba(255, 255, 255, 0)' });
   gsap.set(chrome, { yPercent: -110 });
@@ -29,14 +31,14 @@ function buildVideoEnter() {
   const tl = gsap
     .timeline()
     .add(labelReveal(label), 0)
-    .to(
-      split.lines,
-      { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.15 },
-      0.35,
-    )
+    .add(head.tl, 0.35)
     .to(
       frame,
-      { borderColor: 'rgba(255, 255, 255, 0.14)', duration: 0.35, ease: 'none' },
+      {
+        borderColor: 'rgba(255, 255, 255, 0.14)',
+        duration: 0.35,
+        ease: 'none',
+      },
       0.7,
     )
     .to(chrome, { yPercent: 0, duration: 0.5, ease: 'power3.out' }, 0.75)
@@ -56,15 +58,13 @@ function buildVideoEnter() {
       1.7,
     );
 
-  return { tl, cleanup: () => split.revert() };
+  return { tl };
 }
 
 export const videoPin = {
   section: '#video',
-  targets: '.container > *',
-  // duži pin: nosi pojavu (~2.2) + hold (0.6) + izlaz (~0.95), pa
-  // scrub rasporedi faze po tim težinama (~59% / 16% / 25% pina)
-  end: '+=150%',
+  // INTERAKTIVNA: Loom embed + demo link moraju biti stabilni — bez
+  // pina/scrub-a. Ulaz se odigra jednom kad sekcija uđe u kadar.
   enter: buildVideoEnter,
-  hold: 0.6,
+  interactive: true,
 };

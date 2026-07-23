@@ -53,6 +53,18 @@ export function initMotion() {
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 
+  // Faza 4 — ambijentalna paralaksa: depth sloj lagano drifta sa progresom
+  // skrola (±90px preko cele stranice) → dubina + kontinuitet. quickTo je
+  // jeftin (samo transform); inset -25% u CSS-u pokriva drift bez ivica.
+  const ambient = document.querySelector('.ambient');
+  if (ambient) {
+    const yTo = gsap.quickTo(ambient, 'y', { duration: 0.6, ease: 'power2' });
+    lenis.on('scroll', (e) => {
+      const p = e.progress ?? (e.limit ? e.scroll / e.limit : 0);
+      yTo((0.5 - p) * 180);
+    });
+  }
+
   document.fonts.ready.then(() => ScrollTrigger.refresh());
 
   return lenis;

@@ -123,7 +123,9 @@
   background: linear-gradient(120deg, #66e63c, #3da31e);
   padding: 1.8rem 3.6rem;
   border-radius: 0.4rem;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .btn-cta:hover {
@@ -140,8 +142,16 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(85% 65% at -12% 55%, rgba(82, 216, 39, 0.3), transparent 58%),
-    radial-gradient(60% 45% at 108% 8%, rgba(82, 216, 39, 0.16), transparent 62%);
+    radial-gradient(
+      85% 65% at -12% 55%,
+      rgba(82, 216, 39, 0.3),
+      transparent 58%
+    ),
+    radial-gradient(
+      60% 45% at 108% 8%,
+      rgba(82, 216, 39, 0.16),
+      transparent 62%
+    );
 }
 
 @media (max-width: 1023px) {

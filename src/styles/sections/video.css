@@ -1,9 +1,15 @@
 /* pun-viewport pin tretman: deljeno pravilo u base.css */
 
+/* label + h2 centrirani u skladu sa (već centriranim) frame-om i demo linkom */
+.video-label {
+  text-align: center;
+}
+
 #video h2 {
   font-size: var(--step-h2);
   max-width: 20ch;
-  margin: 2.4rem 0 4rem;
+  margin: 2.4rem auto 4rem;
+  text-align: center;
 }
 
 .video-frame {

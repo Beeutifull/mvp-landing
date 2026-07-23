@@ -3,11 +3,11 @@
   padding-top: 0;
 }
 
-/* pun viewport za pin (pin.js, isti breakpoint kao ostale sekcije):
-   cta-inner se centrira, razmaci stegnuti da celina stane u ekran */
+/* pun viewport, ali NE-pinovan (interaktivna sekcija, vidi pins/final.js):
+   min-height da Calendly embed može da raste; cta-inner se centrira */
 @media (min-width: 1024px) {
   #final-cta {
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     padding-bottom: 4.8rem;

@@ -5,8 +5,14 @@ export function initTilt() {
   if (prefersReducedMotion || !isDesktop) return;
 
   document.querySelectorAll('.video-frame').forEach((frame) => {
-    const rx = gsap.quickTo(frame, 'rotationX', { duration: 0.6, ease: 'power3' });
-    const ry = gsap.quickTo(frame, 'rotationY', { duration: 0.6, ease: 'power3' });
+    const rx = gsap.quickTo(frame, 'rotationX', {
+      duration: 0.6,
+      ease: 'power3',
+    });
+    const ry = gsap.quickTo(frame, 'rotationY', {
+      duration: 0.6,
+      ease: 'power3',
+    });
     gsap.set(frame, { transformPerspective: 900 });
 
     frame.addEventListener('pointermove', (e) => {

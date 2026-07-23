@@ -33,7 +33,11 @@ function buildFinalEnter() {
   );
   tl.to(
     slot,
-    { clipPath: 'inset(0 0 0% 0 round 12px)', duration: 0.8, ease: 'power2.inOut' },
+    {
+      clipPath: 'inset(0 0 0% 0 round 12px)',
+      duration: 0.8,
+      ease: 'power2.inOut',
+    },
     1.35,
   );
   tl.to(note, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 2.05);
@@ -43,8 +47,8 @@ function buildFinalEnter() {
 
 export const finalPin = {
   section: '#final-cta',
-  // bez izlaza (nema exit ni targets): hold nosi ostatak pina do kraja
-  end: '+=120%',
+  // INTERAKTIVNA: Calendly embed + CTA moraju biti stabilni — bez
+  // pina/scrub-a. Ulaz se odigra jednom kad sekcija uđe u kadar.
   enter: buildFinalEnter,
-  hold: 1,
+  interactive: true,
 };

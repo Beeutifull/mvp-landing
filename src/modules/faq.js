@@ -9,6 +9,10 @@ export function initFaq() {
     const a = item.querySelector('.faq-a');
     item.querySelector('.faq-icon').textContent = open ? '[−]' : '[+]';
     q.setAttribute('aria-expanded', String(open));
+    // zatvoren odgovor van a11y stabla — inače čitač ekrana čita SVE
+    // odgovore bez obzira na aria-expanded (height:0 ga ne skriva od AT)
+    a.inert = !open;
+    a.setAttribute('aria-hidden', String(!open));
     if (!animate || prefersReducedMotion) {
       gsap.killTweensOf(a);
       a.style.height = open ? 'auto' : '0';

@@ -2,9 +2,7 @@ export function initNav() {
   const links = [...document.querySelectorAll('.side-nav a')];
   if (!links.length) return;
 
-  const byId = new Map(
-    links.map((a) => [a.getAttribute('href').slice(1), a]),
-  );
+  const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
 
   const observer = new IntersectionObserver(
     (entries) => {

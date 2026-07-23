@@ -1,0 +1,40 @@
+/* Switzer — premium neo-grotesk (Söhne/Suisse familija), zamena za Soru
+   kao primarni sans (display + body). Self-hosted sa Fontshare-a (ITF Free
+   Font License, slobodno za komercijalu); woff2 leže u src/fonts/ pa ih
+   Vite fingerprintuje i keš-buster-uje. Labeli ostaju JetBrains Mono.
+   Weightovi: 300 (hero-sub) / 400 (body, h2) / 500 (hero h1) / 600 / 700 (h3). */
+@font-face {
+  font-family: 'Switzer';
+  src: url('../fonts/switzer-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('../fonts/switzer-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('../fonts/switzer-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('../fonts/switzer-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('../fonts/switzer-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

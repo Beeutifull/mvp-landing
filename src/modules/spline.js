@@ -202,136 +202,147 @@ export function initSpline() {
         // (i time animacioni sat) još u toku učitavanja — bez ovoga intro
         // odigra pre nego što load() resolve-uje. Sat je frame-delta
         // (ne wall-clock), pa bez otkucanih frejmova faza ostaje na t=0.
-        // Tuđi callbackovi (GSAP, bg scena) se baferuju i puštaju posle,
-        // inače bi im se petlje ugasile (rAF se ponovo naoružava svaki frejm).
+        // Tuđi callbackovi (GSAP i sl.) se baferuju i puštaju posle, inače
+        // bi im se petlje ugasile (rAF se ponovo naoružava svaki frejm).
         const nativeRaf = window.requestAnimationFrame.bind(window);
         const parked = [];
         window.requestAnimationFrame = (cb) => parked.push(cb) && 0;
         const canvas = document.createElement('canvas');
         hero.appendChild(canvas);
         const app = new Application(canvas);
-        await app.load(HERO_SCENE);
+        let heroLoaded = false;
+        try {
+          await app.load(HERO_SCENE);
+          heroLoaded = true;
+        } catch {
+          /* hero scena nedostupna (mreža/korumpiran fajl) — stranica radi
+             dalje bez hero animacije */
+        }
+        // rAF se UVEK vraća, i kad load padne — inače parking stub ostane
+        // aktivan i zamrzne GSAP/Lenis/kursor na CELOJ stranici
         window.requestAnimationFrame = nativeRaf;
-        app.stop(); // pre flusha — parkiran runtime tick ne sme da pokrene sat
         parked.forEach((cb) => nativeRaf(cb));
 
-        // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
-        // Cube je sivi backdrop panel iza pruga — ne treba nam
-        app
-          .getAllObjects()
-          .filter((o) =>
-            ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
-          )
-          .forEach((o) => {
-            o.visible = false;
-          });
-        // originalni ugao kamere se NE dira (pomeranje otkriva bočne
-        // krajeve staklenih traka); jedino zoom-out da cela formacija
-        // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
-        applyScaledZoom(app, 0.42);
-        // bez globalnog mouse trackinga — kadar identičan za sve posete
-        if (app.setGlobalEvents) app.setGlobalEvents(false);
-        app.setBackgroundColor('rgba(0,0,0,0)');
-        // staklene trake su mek gradijentni sadržaj — 1.5 umesto retina 2
-        // se ne vidi, a skida ~44% piksela po frejmu
-        capPixelRatio(app, 1.5);
+        // ceo hero setup ide samo ako je scena stigla (app inače nije spreman)
+        if (heroLoaded) {
+          app.stop(); // parkiran runtime tick ne sme da pokrene sat
 
-        // reveal: canvas se otkriva i tek TADA timeline kreće od početka —
-        // svetlo klizi iz ugla (pravi intro scene). Rampa scale-a svetla
-        // (~30% → 100%, scale NIJE animiran u sceni pa je bezbedan) čini
-        // ulazak vidljivim: pruge se pojačavaju dok ulaze u kadar.
-        const sphere = app
-          .getAllObjects()
-          .find((o) => o.name === 'Sphere');
-        const base = sphere
-          ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
-          : null;
-        heroBridge.sphere = sphere;
-        heroBridge.base = base;
-        const REVEAL_DELAY_MS = 500;
-        const RAMP_MS = 3000;
+          // scena nosi svoj naslov/tekst — mi imamo svoj copy u HTML-u;
+          // Cube je sivi backdrop panel iza pruga — ne treba nam
+          app
+            .getAllObjects()
+            .filter((o) =>
+              ['Tittle', 'Body', 'CTA container', 'Cube'].includes(o.name),
+            )
+            .forEach((o) => {
+              o.visible = false;
+            });
+          // originalni ugao kamere se NE dira (pomeranje otkriva bočne
+          // krajeve staklenih traka); jedino zoom-out da cela formacija
+          // stane u kadar — vrednost kalibrisana vizuelno sa korisnikom
+          applyScaledZoom(app, 0.42);
+          // bez globalnog mouse trackinga — kadar identičan za sve posete
+          if (app.setGlobalEvents) app.setGlobalEvents(false);
+          app.setBackgroundColor('rgba(0,0,0,0)');
+          // staklene trake su mek gradijentni sadržaj — 1.5 umesto retina 2
+          // se ne vidi, a skida ~44% piksela po frejmu
+          capPixelRatio(app, 1.5);
 
-        // Kompozicija hero canvasa košta O(CSS DISPLAY površine), ne buffera:
-        // scena se redcrta svaki frejm (ima kontinuiranu animaciju), pa
-        // kompozitor svaki frejm iznova iscrta ceo sloj preko svoje CSS
-        // veličine. Na 4K native je canvas ~4080×3020 ≈ 12MP i hero padne sa
-        // ~82 na ~45fps (izmereno; buffer-cap i CSS filter/blend NISU krivci
-        // — display:none canvasa vrati 144fps, a smanjenje samo buffera ne
-        // pomaže). Na velikim ekranima zato scenu vozimo na ~30fps kroz
-        // manual renderMode: animacija ostaje živa, a stranici/skrolu ostaje
-        // pun budžet (izmereno: 45 -> 60+fps). Prag je u CSS megapikselima
-        // canvasa; ispod njega (laptop, retina, čak i retina-4K ~3MP) nema
-        // capa i hero ide pun 60fps. requestRender guard: stariji runtime bez
-        // njega ostaje na punom fps-u umesto da zamrzne scenu.
-        const HEAVY_COMPOSITE_MP = 5;
-        const canvasCssMp =
-          (app.canvas.clientWidth * app.canvas.clientHeight) / 1e6;
-        const capHeroFps =
-          canvasCssMp > HEAVY_COMPOSITE_MP &&
-          typeof app.requestRender === 'function';
-        const HERO_FRAME_MS = 33; // ~30fps
+          // reveal: canvas se otkriva i tek TADA timeline kreće od početka —
+          // svetlo klizi iz ugla (pravi intro scene). Rampa scale-a svetla
+          // (~30% → 100%, scale NIJE animiran u sceni pa je bezbedan) čini
+          // ulazak vidljivim: pruge se pojačavaju dok ulaze u kadar.
+          const sphere = app.getAllObjects().find((o) => o.name === 'Sphere');
+          const base = sphere
+            ? { x: sphere.scale.x, y: sphere.scale.y, z: sphere.scale.z }
+            : null;
+          heroBridge.sphere = sphere;
+          heroBridge.base = base;
+          const REVEAL_DELAY_MS = 500;
+          const RAMP_MS = 3000;
 
-        // render governor (samo capHeroFps): manual mode + requestRender na
-        // ~30fps dok je hero vidljiv. Vozi i intro rampu i izlazni scrub
-        // (pin.js) — oboje menjaju scenu pa im governor renderuje promene.
-        let govOn = false;
-        let govLast = 0;
-        const govTick = (now) => {
-          if (!govOn) return;
-          if (now - govLast >= HERO_FRAME_MS) {
-            app.requestRender();
-            govLast = now;
-          }
-          requestAnimationFrame(govTick);
-        };
-        const heroPlay = () => {
-          app.play();
-          if (capHeroFps && !govOn) {
-            govOn = true;
-            govLast = 0;
+          // Kompozicija hero canvasa košta O(CSS DISPLAY površine), ne buffera:
+          // scena se redcrta svaki frejm (ima kontinuiranu animaciju), pa
+          // kompozitor svaki frejm iznova iscrta ceo sloj preko svoje CSS
+          // veličine. Na 4K native je canvas ~4080×3020 ≈ 12MP i hero padne sa
+          // ~82 na ~45fps (izmereno; buffer-cap i CSS filter/blend NISU krivci
+          // — display:none canvasa vrati 144fps, a smanjenje samo buffera ne
+          // pomaže). Na velikim ekranima zato scenu vozimo na ~30fps kroz
+          // manual renderMode: animacija ostaje živa, a stranici/skrolu ostaje
+          // pun budžet (izmereno: 45 -> 60+fps). Prag je u CSS megapikselima
+          // canvasa; ispod njega (laptop, retina, čak i retina-4K ~3MP) nema
+          // capa i hero ide pun 60fps. requestRender guard: stariji runtime bez
+          // njega ostaje na punom fps-u umesto da zamrzne scenu.
+          const HEAVY_COMPOSITE_MP = 5;
+          const canvasCssMp =
+            (app.canvas.clientWidth * app.canvas.clientHeight) / 1e6;
+          const capHeroFps =
+            canvasCssMp > HEAVY_COMPOSITE_MP &&
+            typeof app.requestRender === 'function';
+          const HERO_FRAME_MS = 33; // ~30fps
+
+          // render governor (samo capHeroFps): manual mode + requestRender na
+          // ~30fps dok je hero vidljiv. Vozi i intro rampu i izlazni scrub
+          // (pin.js) — oboje menjaju scenu pa im governor renderuje promene.
+          let govOn = false;
+          let govLast = 0;
+          const govTick = (now) => {
+            if (!govOn) return;
+            if (now - govLast >= HERO_FRAME_MS) {
+              app.requestRender();
+              govLast = now;
+            }
             requestAnimationFrame(govTick);
-          }
-        };
-        const heroPause = () => {
-          govOn = false;
-          app.stop();
-        };
-
-        const reveal = () => {
-          hero.classList.add('is-live');
-          if (capHeroFps) app.renderMode = 'manual';
-          heroPlay();
-          // van viewporta hero ne sme da troši GPU (isti obrazac kao
-          // kartice); IO se armira tek po reveal-u da stop() ne
-          // preduhitri intro. stop()/play() pauzira i sat scene, pa se
-          // animacija po povratku nastavlja tačno gde je stala.
-          const io = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) heroPlay();
-            else heroPause();
-          });
-          io.observe(hero);
-          if (!sphere) return;
-          const t0 = performance.now();
-          const ramp = (now) => {
-            // izlazni scrub (pin.js) je preuzeo svetlo — rampa se povlači
-            if (heroBridge.cancelRamp) return;
-            const t = Math.min((now - t0) / RAMP_MS, 1);
-            const k = 0.3 + 0.7 * (1 - Math.pow(1 - t, 3)); // ease-out cubic
-            sphere.scale.x = base.x * k;
-            sphere.scale.y = base.y * k;
-            sphere.scale.z = base.z * k;
-            if (t < 1) requestAnimationFrame(ramp);
           };
-          requestAnimationFrame(ramp);
-        };
+          const heroPlay = () => {
+            app.play();
+            if (capHeroFps && !govOn) {
+              govOn = true;
+              govLast = 0;
+              requestAnimationFrame(govTick);
+            }
+          };
+          const heroPause = () => {
+            govOn = false;
+            app.stop();
+          };
 
-        if (window.location.hash === '#debug-intro') {
-          // ručni okidač + app instanca iz konzole radi verifikacije intro-a
-          window.__heroReveal = reveal;
-          window.__heroApp = app;
-        } else {
-          setTimeout(reveal, REVEAL_DELAY_MS);
-        }
+          const reveal = () => {
+            hero.classList.add('is-live');
+            if (capHeroFps) app.renderMode = 'manual';
+            heroPlay();
+            // van viewporta hero ne sme da troši GPU (isti obrazac kao
+            // kartice); IO se armira tek po reveal-u da stop() ne
+            // preduhitri intro. stop()/play() pauzira i sat scene, pa se
+            // animacija po povratku nastavlja tačno gde je stala.
+            const io = new IntersectionObserver(([entry]) => {
+              if (entry.isIntersecting) heroPlay();
+              else heroPause();
+            });
+            io.observe(hero);
+            if (!sphere) return;
+            const t0 = performance.now();
+            const ramp = (now) => {
+              // izlazni scrub (pin.js) je preuzeo svetlo — rampa se povlači
+              if (heroBridge.cancelRamp) return;
+              const t = Math.min((now - t0) / RAMP_MS, 1);
+              const k = 0.3 + 0.7 * (1 - Math.pow(1 - t, 3)); // ease-out cubic
+              sphere.scale.x = base.x * k;
+              sphere.scale.y = base.y * k;
+              sphere.scale.z = base.z * k;
+              if (t < 1) requestAnimationFrame(ramp);
+            };
+            requestAnimationFrame(ramp);
+          };
+
+          if (window.location.hash === '#debug-intro') {
+            // ručni okidač + app instanca iz konzole radi verifikacije intro-a
+            window.__heroReveal = reveal;
+            window.__heroApp = app;
+          } else {
+            setTimeout(reveal, REVEAL_DELAY_MS);
+          }
+        } // if (heroLoaded)
       }
 
       // bento kartice: scena se učitava tek kad kartica priđe viewportu
@@ -340,14 +351,21 @@ export function initSpline() {
       for (const cfg of CARD_SCENES) {
         const slot = document.querySelector(cfg.sel);
         if (!slot) continue;
+        let visible = false;
         const io = new IntersectionObserver(
           async ([entry]) => {
-            if (!entry.isIntersecting) {
-              if (slot._app) slot._app.stop();
+            visible = entry.isIntersecting;
+            // slot._app: undefined = nikad mount-ovan, true = load U TOKU
+            // (sentinel), Application = spremna scena. stop()/play() smeju
+            // SAMO na spremnu — inače je "true.stop()" TypeError (uncaught
+            // in promise) kad kartica izađe iz kadra dok load još traje.
+            const ready = slot._app && slot._app !== true;
+            if (!visible) {
+              if (ready) slot._app.stop();
               return;
             }
             if (slot._app) {
-              slot._app.play();
+              if (ready) slot._app.play(); // sentinel: mount guard već drži
               return;
             }
             slot._app = true; // guard protiv duplog mount-a dok load traje
@@ -356,7 +374,15 @@ export function initSpline() {
             if (cfg.transform) canvas.style.transform = cfg.transform;
             slot.appendChild(canvas);
             const app = new Application(canvas);
-            await app.load(cfg.url);
+            try {
+              await app.load(cfg.url);
+            } catch {
+              // load pao (mreža/abort pri brzom skrolu) — očisti guard i
+              // canvas da kasniji ulazak u kadar pokuša ponovo
+              canvas.remove();
+              slot._app = null;
+              return;
+            }
             // gasi SVE objekte datog imena (scene znaju da imaju više
             // objekata istog imena, npr. 2x Cube + 5x Sphere)
             app
@@ -372,6 +398,9 @@ export function initSpline() {
             capPixelRatio(app, cfg.dpr ?? 1.5);
             stripWatermark(app);
             slot._app = app;
+            // ako je kartica izašla iz kadra dok je load trajao — ne troši
+            // GPU (Spline auto-play-uje po load-u)
+            if (!visible) app.stop();
           },
           { rootMargin: '200px' },
         );

@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { labelReveal, splitLines, rem } from './lib.js';
+import { labelReveal, openRise, rem, DEPTH_SCALE } from './lib.js';
 
 // package: label → naslov masked slide-up → cena segment po segment
 // (lime "fixed scope" sleće poslednji kao akcenat) → kartice se
@@ -17,21 +17,31 @@ function buildPackageEnter() {
   const cards = gsap.utils.toArray('#package .bento .card');
   const linkInner = sec.querySelector('.not-included-link > span');
 
-  const split = splitLines(sec.querySelector('h2'));
+  // naslov: rise (masked slide-up) — package je "srce" ponude, drži pun potpis
+  const head = openRise(sec.querySelector('h2'));
 
-  gsap.set(priceParts, { display: 'inline-block', autoAlpha: 0, y: rem(18) });
+  gsap.set(priceParts, {
+    display: 'inline-block',
+    autoAlpha: 0,
+    y: rem(18),
+    scale: DEPTH_SCALE,
+    transformOrigin: '0% 50%',
+  });
   gsap.set(linkInner, { display: 'inline-block', autoAlpha: 0, y: rem(10) });
 
   const tl = gsap.timeline().add(labelReveal(label), 0);
 
-  tl.to(
-    split.lines,
-    { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.15 },
-    0.35,
-  );
+  tl.add(head.tl, 0.35);
   tl.to(
     priceParts,
-    { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.14 },
+    {
+      autoAlpha: 1,
+      y: 0,
+      scale: 1,
+      duration: 0.55,
+      ease: 'power3.out',
+      stagger: 0.14,
+    },
     0.8,
   );
 
@@ -51,7 +61,11 @@ function buildPackageEnter() {
     const at = 1.0 + i * 0.62;
     tl.to(
       card,
-      { clipPath: 'inset(0 0% 0 0 round 12px)', duration: 0.7, ease: 'power2.inOut' },
+      {
+        clipPath: 'inset(0 0% 0 0 round 12px)',
+        duration: 0.7,
+        ease: 'power2.inOut',
+      },
       at,
     );
     tl.to(
@@ -77,53 +91,17 @@ function buildPackageEnter() {
     3.3,
   );
 
-  return { tl, cleanup: () => split.revert() };
-}
-
-// izlaz package sekcije — ogledalo ulaza: kartice se zatvaraju istim
-// clip-path wipe-om ali unazad (front ide zdesna nalevo) i obrnutim
-// redom (3 → 2 → 1, poslednja otvorena prva se zatvara); sadržaj
-// kartica odlazi sa wipe-om (clip ga seče). Ostali blokovi izlaze
-// standardno nagore. .bento se ne dira — kartice se seku same.
-function buildPackageExit() {
-  const cards = gsap.utils.toArray('#package .bento .card').reverse();
-  const others = gsap.utils.toArray(
-    '#package .container > *:not(.bento):not(.modal)',
-  );
-
-  const tl = gsap.timeline();
-  cards.forEach((card, i) => {
-    tl.to(
-      card,
-      {
-        clipPath: 'inset(0 100% 0 0 round 12px)',
-        duration: 0.55,
-        ease: 'power2.inOut',
-      },
-      i * 0.38,
-    );
-  });
-  tl.fromTo(
-    others,
-    { y: 0, autoAlpha: 1 },
-    {
-      y: rem(-70),
-      autoAlpha: 0,
-      duration: 0.5,
-      ease: 'power2.in',
-      stagger: 0.12,
-      immediateRender: false,
-    },
-    0.15,
-  );
-  return tl;
+  return { tl, cleanup: head.cleanup };
 }
 
 export const packagePin = {
   section: '#package',
-  // duži pin: sekvencijalni wipe kartica nosi ~3.8 od ukupne težine
-  end: '+=180%',
+  // asimetrija: pažljiv sekvencijalni ulaz kartica, ali brz samouveren
+  // izlaz (default quickExit preko targets — sav sadržaj se podigne/izbledi,
+  // bez rewind-a). Kraći end jer izlaz više ne troši pola pina na
+  // rastavljanje. Modal je fixed overlay — isključen iz izlaza.
+  targets: '.container > *:not(.modal)',
+  end: '+=150%',
   enter: buildPackageEnter,
-  hold: 0.5,
-  exit: buildPackageExit,
+  hold: 0.4,
 };

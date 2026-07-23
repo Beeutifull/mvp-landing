@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { labelReveal, labelCollapse, splitLines, rem } from './lib.js';
+import { labelReveal, openWipe, rem, DEPTH_SCALE } from './lib.js';
 
 // compare: jednačine se "izračunavaju" — članovi ukucavaju jedan po
 // jedan ($40–60k → − → $15k fixed → = → rezultat), a brojač u rezultatu
@@ -16,23 +16,33 @@ function buildCompareEnter() {
   const rows = gsap.utils.toArray('#compare .compare-table tr');
   const cols = [0, 1, 2].map((c) => rows.map((r) => r.children[c]));
 
-  const split = splitLines(sec.querySelector('h2'), 'compare-h2-line');
+  // naslov: wipe (clip sleva nadesno) — treći različit downbeat u nizu
+  const head = openWipe(sec.querySelector('h2'));
 
   const tl = gsap.timeline().add(labelReveal(label), 0);
-  tl.to(
-    split.lines,
-    { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.15 },
-    0.3,
-  );
+  tl.add(head.tl, 0.3);
 
   mathLines.forEach((line, i) => {
     const terms = gsap.utils.toArray(line.children);
-    gsap.set(terms, { display: 'inline-block', autoAlpha: 0, y: rem(14) });
+    gsap.set(terms, {
+      display: 'inline-block',
+      autoAlpha: 0,
+      y: rem(14),
+      scale: DEPTH_SCALE,
+      transformOrigin: '0% 50%',
+    });
 
     const at = 0.7 + i * 0.6;
     tl.to(
       terms,
-      { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out', stagger: 0.18 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.35,
+        ease: 'power2.out',
+        stagger: 0.18,
+      },
       at,
     );
 
@@ -85,55 +95,15 @@ function buildCompareEnter() {
     );
   });
 
-  return { tl, cleanup: () => split.revert() };
-}
-
-// izlaz compare sekcije — rewind: kolone tabele se povlače obrnutim
-// redom (DIY prva, ME sa lime ivicom poslednja), jednačine odlaze cele
-// kao linije (druga pa prva), naslov nazad u masku, label se sklopi.
-function buildCompareExit() {
-  const sec = document.querySelector('#compare');
-  if (!sec) return gsap.timeline();
-
-  const label = sec.querySelector('.compare-label .label');
-  const mathLines = gsap.utils.toArray('#compare .math-line').reverse();
-  const rows = gsap.utils.toArray('#compare .compare-table tr');
-  const cols = [2, 1, 0].map((c) => rows.map((r) => r.children[c]));
-
-  const tl = gsap.timeline();
-  cols.forEach((cells, c) => {
-    tl.to(
-      cells,
-      { autoAlpha: 0, y: rem(-16), duration: 0.4, ease: 'power2.in', stagger: 0.06 },
-      c * 0.25,
-    );
-  });
-  // skelet (ivice) odlazi sa poslednjom kolonom — vidi napomenu u enteru
-  tl.to(
-    sec.querySelector('.compare-scroll'),
-    { autoAlpha: 0, duration: 0.25, ease: 'none' },
-    0.85,
-  );
-  mathLines.forEach((line, i) => {
-    tl.to(
-      line,
-      { autoAlpha: 0, y: rem(-40), duration: 0.5, ease: 'power2.in' },
-      0.5 + i * 0.15,
-    );
-  });
-  tl.to(
-    sec.querySelectorAll('.compare-h2-line'),
-    { yPercent: 130, duration: 0.6, ease: 'power3.in' },
-    0.9,
-  );
-  labelCollapse(tl, label, 1.15);
-  return tl;
+  return { tl };
 }
 
 export const comparePin = {
   section: '#compare',
-  end: '+=170%',
+  // asimetrija: pažljiv "izračunavajući" ulaz, ali brz samouveren izlaz
+  // (default quickExit preko targets) umesto rewind-a kolona/jednačina
+  targets: '.container > *',
+  end: '+=140%',
   enter: buildCompareEnter,
   hold: 0.4,
-  exit: buildCompareExit,
 };

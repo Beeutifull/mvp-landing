@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { labelReveal, splitLines, rem } from './pins/lib.js';
+import { labelReveal, splitLines, openConverge, rem } from './pins/lib.js';
 import { videoPin } from './pins/video.js';
 import { problemPin } from './pins/problem.js';
 import { comparePin } from './pins/compare.js';
@@ -19,6 +19,8 @@ gsap.registerPlugin(ScrollTrigger);
 // odmah postavi početna stanja (sekcija čeka skrivena), trigger pusti
 // timeline. Visoke sekcije (package, about, faq) dobijaju sopstvene
 // per-blok trigere jer bi im donji delovi animirali van kadra.
+// ODRŽAVANJE: te tri (build*) drže sopstvenu per-blok koreografiju —
+// izmene desktop ENTER-a (pins/package|about|faq.js) preneti i ovde.
 
 const START = 'top 80%';
 const SPEED = 1.35;
@@ -66,7 +68,13 @@ function buildPackage(cleanups) {
       )
       .to(
         priceParts,
-        { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.14 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.55,
+          ease: 'power3.out',
+          stagger: 0.14,
+        },
         0.7,
       ),
   );
@@ -83,11 +91,25 @@ function buildPackage(cleanups) {
       card,
       gsap
         .timeline({ paused: true })
-        .to(card, { clipPath: 'inset(0 0% 0 0 round 12px)', duration: 0.7, ease: 'power2.inOut' }, 0)
+        .to(
+          card,
+          {
+            clipPath: 'inset(0 0% 0 0 round 12px)',
+            duration: 0.7,
+            ease: 'power2.inOut',
+          },
+          0,
+        )
         .to(h3, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.3)
         .to(
           items,
-          { autoAlpha: 1, x: 0, duration: 0.4, ease: 'power2.out', stagger: 0.09 },
+          {
+            autoAlpha: 1,
+            x: 0,
+            duration: 0.4,
+            ease: 'power2.out',
+            stagger: 0.09,
+          },
           0.4,
         ),
     );
@@ -124,7 +146,11 @@ function buildAbout(cleanups) {
     gsap
       .timeline({ paused: true })
       .to(photo, { autoAlpha: 1, duration: 0.2, ease: 'none' }, 0)
-      .to(photo, { '--photo-spread': 1, duration: 0.75, ease: 'power2.inOut' }, 0.15)
+      .to(
+        photo,
+        { '--photo-spread': 1, duration: 0.75, ease: 'power2.inOut' },
+        0.15,
+      )
       .to(
         photo,
         {
@@ -135,7 +161,11 @@ function buildAbout(cleanups) {
         },
         0.5,
       )
-      .to(caption, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.85),
+      .to(
+        caption,
+        { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+        0.85,
+      ),
   );
 
   // copy blok
@@ -163,18 +193,22 @@ function buildAbout(cleanups) {
   links.forEach((link, i) => {
     const at = 1.3 + i * 0.15;
     tl.to(link, { autoAlpha: 1, duration: 0.2, ease: 'none' }, at);
-    tl.to(link, { '--label-spread': 1, duration: 0.4, ease: 'power2.inOut' }, at + 0.05);
+    tl.to(
+      link,
+      { '--label-spread': 1, duration: 0.4, ease: 'power2.inOut' },
+      at + 0.05,
+    );
   });
   playOnEnter(sec.querySelector('.about-copy'), tl);
 }
 
-function buildFaq(cleanups) {
+function buildFaq() {
   const sec = document.querySelector('#faq');
   if (!sec) return;
 
   const label = sec.querySelector('.faq-label .label');
-  const split = splitLines(sec.querySelector('h2'), 'faq-line');
-  cleanups.push(() => split.revert());
+  // usklađeno sa desktop-om: naslov dolazi kroz converge (vidi pins/faq.js)
+  const head = openConverge(sec.querySelector('h2'));
   const sub = sec.querySelector('.faq-sub');
   const cta = sec.querySelector('.faq-cta .label');
   gsap.set(sub, { autoAlpha: 0, y: rem(14) });
@@ -185,14 +219,14 @@ function buildFaq(cleanups) {
     gsap
       .timeline({ paused: true })
       .add(labelReveal(label), 0)
-      .to(
-        split.lines,
-        { yPercent: 0, duration: 1.0, ease: 'power4.out', stagger: 0.13 },
-        0.3,
-      )
+      .add(head.tl, 0.3)
       .to(sub, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.8)
       .to(cta, { autoAlpha: 1, duration: 0.2, ease: 'none' }, 1.2)
-      .to(cta, { '--label-spread': 1, duration: 0.4, ease: 'power2.inOut' }, 1.25),
+      .to(
+        cta,
+        { '--label-spread': 1, duration: 0.4, ease: 'power2.inOut' },
+        1.25,
+      ),
   );
 
   // svaki red akordeona svoj trigger — liniranje kako ulaze u kadar
@@ -204,7 +238,11 @@ function buildFaq(cleanups) {
       item,
       gsap
         .timeline({ paused: true })
-        .to(item, { clipPath: 'inset(0 0% 0 0)', duration: 0.55, ease: 'power2.inOut' }, 0)
+        .to(
+          item,
+          { clipPath: 'inset(0 0% 0 0)', duration: 0.55, ease: 'power2.inOut' },
+          0,
+        )
         .to(icon, { scale: 1, duration: 0.35, ease: 'back.out(2.5)' }, 0.4),
     );
   });
@@ -236,7 +274,7 @@ export function initMobileReveal() {
         reuseEnter(finalPin, cleanups);
         buildPackage(cleanups);
         buildAbout(cleanups);
-        buildFaq(cleanups);
+        buildFaq();
         buildProcessLabel();
 
         return () => cleanups.forEach((fn) => fn());

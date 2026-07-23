@@ -50,7 +50,9 @@ h1,
 h2 {
   font-weight: 400;
   line-height: 1.12;
-  letter-spacing: -0.015em;
+  /* Switzer je nešto širi od Sore — zbijeniji tracking na velikim
+     naslovima daje premium "švajcarski" ton */
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -130,8 +132,21 @@ section[data-theme='dark'] {
    da zavisi od SplitText stanja naslova) — width: 100% vraća ponašanje
    običnog bloka. */
 @media (min-width: 1024px) {
-  :is(#video, #problem, #package, #process, #compare, #about, #faq) {
+  /* pinovane prezentacione sekcije: TAČNO 100vh (pin + flex centriranje) */
+  :is(#problem, #package, #process, #compare, #about) {
     height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 4.8rem;
+    padding-bottom: 4.8rem;
+  }
+
+  /* interaktivne (NE-pinovane) sekcije: min-height da mogu da RASTU — FAQ
+     akordeon otvaranjem gura sadržaj u normalnom flow-u (fiksnih 100vh bi
+     preklopilo prošireni odgovor). Ista flex kompozicija. */
+  :is(#video, #faq) {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -156,6 +171,42 @@ a.label:focus-visible {
   background: rgba(82, 216, 39, 0.12);
 }
 
+/* ambijentalni depth sloj (Faza 4): jedan perzistentan sloj iza SVEG
+   sadržaja — vezivno tkivo koje čini da 9 sekcija deluje kao jedan
+   neprekidan osvetljen prostor, ne kao odvojeni crni slajdovi. Paralaksa
+   (translate na skrol, JS u motion.js) daje dubinu; spori "dah" (opacity)
+   daje autonomni život. Samo transform/opacity → kompozitorski jeftino,
+   bez repaint-a (bezbedno i na 4K, za razliku od uklonjene grain scene). */
+.ambient {
+  position: fixed;
+  inset: -25% 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      60% 50% at 18% 28%,
+      rgba(82, 216, 39, 0.05),
+      transparent 60%
+    ),
+    radial-gradient(
+      55% 45% at 88% 78%,
+      rgba(82, 216, 39, 0.035),
+      transparent 62%
+    );
+  will-change: transform, opacity;
+  animation: ambient-breathe 24s ease-in-out infinite;
+}
+
+@keyframes ambient-breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -163,5 +214,11 @@ a.label:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* bez animacije, sloj ostaje na mirnoj srednjoj vidljivosti */
+  .ambient {
+    opacity: 0.85;
+    animation: none !important;
   }
 }

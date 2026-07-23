@@ -21,6 +21,13 @@
   #problem .problem-line {
     font-size: 5rem; /* cap 50 aktivan @1512 */
   }
+
+  /* ceo blok (label + linije) gurnut malo udesno — desna strana je prazna
+     pa je optički balansiranije; transform drift linija (±55px) ostaje
+     relativan na ovu novu poziciju, animacije mere rect u runtime-u */
+  #problem .container {
+    padding-left: 10rem;
+  }
 }
 
 /* horizontalni slide se seče na ivici EKRANA, ne diva: sekcija (pun

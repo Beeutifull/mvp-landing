@@ -57,11 +57,39 @@ export function initPin() {
         const cleanups = [];
 
         PINS.forEach(
-          ({ section, targets, end, enter: buildEnter, hold, exit: buildExit }) => {
+          ({
+            section,
+            targets,
+            end,
+            enter: buildEnter,
+            hold,
+            exit: buildExit,
+            interactive,
+          }) => {
             const enter = buildEnter ? buildEnter() : null;
             // builder ume da odbije (nema sekcije / no-spline) — bez pina
             if (buildEnter && !enter) return;
             if (enter?.cleanup) cleanups.push(enter.cleanup);
+
+            // INTERAKTIVNE sekcije (FAQ akordeon, video embed) se NE pinuju i
+            // NE scrub-uju: scrub vezuje vidljivost za tačku skrola, pa čim
+            // korisnik mrdne skrol dok klikće (ili focus-scroll od klika)
+            // izlazna faza izbledi sav sadržaj — potvrđen uzrok FAQ
+            // "nestajanja". Umesto toga: enter se odigra JEDNOM kad sekcija
+            // uđe u kadar, pa sadržaj ostane stabilan i normalno se skroluje.
+            if (interactive) {
+              if (enter) {
+                enter.tl.pause(0); // sakriven dok ne uđe u kadar
+                enter.tl.timeScale(1.5); // one-shot: brže od scroll-tempa
+                ScrollTrigger.create({
+                  trigger: section,
+                  start: 'top 72%',
+                  once: true,
+                  onEnter: () => enter.tl.play(),
+                });
+              }
+              return;
+            }
 
             const tl = gsap.timeline();
 
@@ -72,19 +100,20 @@ export function initPin() {
               // sekcija sa sopstvenom izlaznom koreografijom
               tl.add(buildExit());
             } else if (targets) {
-              // podrazumevani izlaz: spoljni blokovi nagore uz fade
+              // podrazumevani izlaz (Faza 2): samouveren i BRZ — sadržaj se
+              // podigne i izbledi u tesnom stagger-u. Kraći/snapniji od
+              // ranijih rewind-ova: manje skrola potrošenog na rastavljanje.
               const els = gsap.utils.toArray(`${section} ${targets}`);
               if (els.length) {
                 tl.fromTo(
                   els,
                   { y: 0, autoAlpha: 1 },
                   {
-                    y: -70,
+                    y: -56,
                     autoAlpha: 0,
                     ease: 'power2.in',
-                    // scrub raspoređuje stagger po progresu skrola: prvi
-                    // blok kreće prvi, poslednji izlazi poslednji
-                    stagger: 0.15,
+                    // tešnji stagger = brži, odlučniji odlazak
+                    stagger: 0.07,
                     immediateRender: false,
                   },
                 );
@@ -131,7 +160,9 @@ export function initPin() {
         const skewSetters = gsap.utils
           .toArray('main section .container')
           .filter((c) => !c.closest('#process'))
-          .map((c) => gsap.quickTo(c, 'skewY', { duration: 0.5, ease: 'power3' }));
+          .map((c) =>
+            gsap.quickTo(c, 'skewY', { duration: 0.5, ease: 'power3' }),
+          );
         const onVelocity = (e) => {
           const skew = gsap.utils.clamp(-1.5, 1.5, e.velocity * 0.02);
           skewSetters.forEach((set) => set(skew));
