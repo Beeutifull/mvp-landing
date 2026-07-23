@@ -1,17 +1,3 @@
-/* fiksna Spline pozadina — grain + glow scena iza celog sadržaja */
-.bg-spline {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.bg-spline canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* hero Spline embed (Retrofuturism remix) — scena se prostire preko celog
    hero-a kao na originalu (tekst objekti scene su sakriveni kroz JS), pruge
    prirodno sedaju gore-desno; hue-rotate prebacuje narandžastu u naš lime */

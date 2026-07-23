@@ -3,12 +3,15 @@
 // viewer u sebi nosi svoju kopiju runtime-a, pa bi njegov import duplirao
 // ~2MB engine-a u bundle-u. Runtime nam uz to daje pravi load() promise
 // (nema polling internog _spline kao kod viewera).
-// Pozadina: Markova scena (grain + glow), self-hosted kao i ostale.
 // Hero: Retrofuturism remix — URL stiže od korisnika (Remix → Export → Code).
+// Pozadinska grain+glow scena je uklonjena: izmereno je da je ona (pun-
+// viewport WebGL render svaki frejm) obarala skrol sa ~116 na ~56fps i
+// nosila ~20% jank frejmova — jedini stalni GPU trošak stranice. Ambijentalni
+// lime glow sada daje statični CSS gradijent (.glow-edges::before, nula
+// per-frame cene) na hero i final-cta.
 
 import { prefersReducedMotion, isDesktop } from './motion.js';
 
-const BG_SCENE = '/bg-grain.splinecode';
 const HERO_SCENE = '/retro-hero.splinecode';
 
 // most ka pin.js: hero izlazni scrub vozi ogledalo intro rampe svetla
@@ -39,6 +42,16 @@ window.addEventListener('resize', () => {
   zoomRaf = requestAnimationFrame(() => {
     syncUiScale();
     scaledZooms.forEach(({ app, base }) => app.setZoom(base * uiScale()));
+    // buffer-cap zavisi od clientWidth (menja se sa veličinom prozora), pa
+    // se preračunava posle Spline-ovog internog resize-a; try jer scena
+    // može biti u toku dispose-a/reload-a
+    bufferCapped.forEach(({ app, maxDpr }) => {
+      try {
+        applyBufferCap(app, maxDpr);
+      } catch {
+        /* interni API se promenio ili scena nije spremna — preskoči */
+      }
+    });
   });
 });
 
@@ -115,20 +128,44 @@ const CARD_SCENES = [
   },
 ];
 
+// Apsolutni budžet buffera po ivici. Layout je rem-skaliran (tokens.css):
+// na većem ekranu isti kadar samo VEĆI, pa hero/belt canvas u CSS px raste
+// sa ekranom (na 4K native ~4080px). DPR cap ispod NE pomaže na 4K jer je
+// tamo DPR već 1 — buffer ispadne 12MP i hero padne sa ~82 na ~46fps.
+// Meko-fokusni sadržaj (glow, staklo, pruge) ne dobija ništa preko ovog
+// budžeta, a fill-rate (i FPS) raste linearno sa brojem piksela. Cap drži
+// buffer na ~5MP => konstantan FPS na svim ekranima. 2560 je vizuelno čist
+// na blur/bloom sadržaju (izmereno: identično referentnom 2395px bufferu).
+const MAX_BUFFER_EDGE = 2560;
+
+// efektivni ratio = najniže od tri ograničenja: fizički DPR uređaja, željeni
+// kvalitetni max (maxDpr), i budžet buffera. Na malim ekranima maxDpr/DPR
+// pobede (cap ne menja ništa); na 4K budžet stegne fill.
+function effectiveRatio(canvas, maxDpr) {
+  const edge = Math.max(canvas.clientWidth, canvas.clientHeight) || 1;
+  return Math.min(window.devicePixelRatio, maxDpr, MAX_BUFFER_EDGE / edge);
+}
+
 // scene su exportovane sa pixelRatio=device (retina 2x = 4x piksela po
-// frejmu). Meko-fokusni sadržaj (grain, glow, staklo, blob) ne gubi vidljivu
-// oštrinu na nižem ratio-u, a GPU posao pada kvadratno sa njim.
-// _renderer je interni API — verzija runtime-a je zakucana u package.json,
-// pa je pristup stabilan (isti ugovor kao setWatermark ispod).
-function capPixelRatio(app, max) {
+// frejmu). _renderer je interni API — verzija runtime-a je zakucana u
+// package.json, pa je pristup stabilan (isti ugovor kao setWatermark ispod).
+const bufferCapped = [];
+function applyBufferCap(app, maxDpr) {
+  const c = app.canvas;
+  const ratio = effectiveRatio(c, maxDpr);
+  // setPixelRatio samo upiše vrednost (koriste je kasniji resize-ovi);
+  // setDrawingBufferSize je jedini poziv koji buffer smanji ODMAH —
+  // sam setPixelRatio ne dira canvas dok ne dođe spoljni resize
+  app._renderer.setPixelRatio(ratio);
+  app._renderer.setDrawingBufferSize(c.clientWidth, c.clientHeight, ratio);
+}
+function capPixelRatio(app, maxDpr) {
   try {
-    const ratio = Math.min(window.devicePixelRatio, max);
-    // setPixelRatio samo upiše vrednost (koriste je kasniji resize-ovi);
-    // setDrawingBufferSize je jedini poziv koji buffer smanji ODMAH —
-    // sam setPixelRatio ne dira canvas dok ne dođe spoljni resize
-    app._renderer.setPixelRatio(ratio);
-    const c = app.canvas;
-    app._renderer.setDrawingBufferSize(c.clientWidth, c.clientHeight, ratio);
+    applyBufferCap(app, maxDpr);
+    // resize može da promeni clientWidth (npr. laptop -> 4K monitor), pa se
+    // efektivni ratio mora preračunati — inače bi stari ratio na novoj
+    // veličini opet napravio prebujan buffer
+    bufferCapped.push({ app, maxDpr });
   } catch {
     /* interni API se promenio — scena ostaje na punom DPR, ništa ne puca */
   }
@@ -143,80 +180,6 @@ function stripWatermark(app) {
   }
 }
 
-// u bg sceni krijemo staklaste latice dijamanta (Top/Bottom grupe), a jezgro
-// (Sphere) ostavljamo ŽIVO jer njegovo svetlo hrani grain — grain je
-// post-processing pa ostaje uvek.
-async function mountBackground(Application) {
-  const slot = document.querySelector('.bg-spline');
-  if (!slot) return;
-  const canvas = document.createElement('canvas');
-  slot.appendChild(canvas);
-  const app = new Application(canvas);
-  await app.load(BG_SCENE);
-  slot._app = app; // debug pristup, isti obrazac kao kartice
-
-  // scena ima ugrađenu scroll choreografiju (zumira orb dok se
-  // skroluje) — tempirana je za flammini sadržaj, kod nas orb naraste
-  // preko cele stranice. Gasimo globalne evente: grain zadržava svoje
-  // unutrašnje kretanje, ali pozadina više ne reaguje na scroll/miš.
-  if (app.setGlobalEvents) app.setGlobalEvents(false);
-
-  const objects = app.getAllObjects();
-  // latice dijamanta + osvetljeni backdrop (spotlight "pod") — trajno ugašeni
-  objects
-    .filter(
-      (o) => o.name === 'Top' || o.name === 'Bottom' || o.name === 'Rectangle',
-    )
-    .forEach((o) => {
-      o.visible = false;
-    });
-
-  // grain + glow su bez ivica i detalja — pun retina DPR je čist gubitak,
-  // ratio 1 je vizuelno identičan a prepolovljuje broj piksela po osi
-  capPixelRatio(app, 1);
-  stripWatermark(app);
-
-  const sphere = objects.find((o) => o.name === 'Sphere');
-  const heroSection = document.getElementById('hero');
-  if (!sphere || !heroSection) return;
-
-  // scroll choreografija scene vozi KAMERU (izmereno: sa vrha
-  // (0,934,1178, zoom 0.54) doleti do (-5,1350,-1, zoom 7.06) na ~2vh
-  // i tu ostaje) — tranzitna zona pokazuje orb kao golu krofnu, a
-  // setGlobalEvents je NE gasi. Kamera se zato svaki frejm drži u
-  // krajnjem stanju: ambijentalni edge-glow na svim pozicijama.
-  const cam = app._camera;
-  // y podignut sa izmerenih 1350: ortho kamera se time samo translira,
-  // pa silueta blob-a (koja se talasa) tone ispod donje ivice kadra i
-  // ne može da upadne kao "brdo" ni u najvišoj fazi morfovanja.
-  // zoom × uiScale: ambijent (grain/glow) drži isti relativni kadar na
-  // svim rezolucijama — pin ide svaki frejm pa resize hvata usput.
-  const CAM_END = { x: -5, y: 1500, z: -1, zoom: 7.0603 };
-  const pinCamera = () => {
-    if (!cam) return;
-    cam.position.x = CAM_END.x;
-    cam.position.y = CAM_END.y;
-    cam.position.z = CAM_END.z;
-    const targetZoom = CAM_END.zoom * uiScale();
-    if (cam.zoom !== targetZoom) {
-      cam.zoom = targetZoom;
-      if (cam.updateProjectionMatrix) cam.updateProjectionMatrix();
-    }
-  };
-
-  // orb je od starta u punoj veličini i NIKAD se ne skalira — svaka
-  // animacija skale prolazi kroz srednje veličine gde silueta upada u
-  // kadar kao "brdo". Sa pinovanom kamerom puna veličina = mekan
-  // edge-glow, pa je pozadina identična u hero-u i svim sekcijama.
-  sphere.visible = true;
-
-  const tick = () => {
-    pinCamera();
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
-
 export function initSpline() {
   if (prefersReducedMotion || !isDesktop) {
     document.documentElement.classList.add('no-spline');
@@ -229,11 +192,6 @@ export function initSpline() {
     'load',
     async () => {
       const { Application } = await import('@splinetool/runtime');
-
-      // bg se NE čeka — učitava se paralelno sa hero scenom; njeni rAF
-      // tickovi tokom hero load-a završe u parked baferu (vidi dole) i
-      // puste se posle flusha
-      mountBackground(Application);
 
       const hero = document.getElementById('hero-spline');
       if (hero && HERO_SCENE) {
@@ -292,16 +250,64 @@ export function initSpline() {
         heroBridge.base = base;
         const REVEAL_DELAY_MS = 500;
         const RAMP_MS = 3000;
+
+        // Kompozicija hero canvasa košta O(CSS DISPLAY površine), ne buffera:
+        // scena se redcrta svaki frejm (ima kontinuiranu animaciju), pa
+        // kompozitor svaki frejm iznova iscrta ceo sloj preko svoje CSS
+        // veličine. Na 4K native je canvas ~4080×3020 ≈ 12MP i hero padne sa
+        // ~82 na ~45fps (izmereno; buffer-cap i CSS filter/blend NISU krivci
+        // — display:none canvasa vrati 144fps, a smanjenje samo buffera ne
+        // pomaže). Na velikim ekranima zato scenu vozimo na ~30fps kroz
+        // manual renderMode: animacija ostaje živa, a stranici/skrolu ostaje
+        // pun budžet (izmereno: 45 -> 60+fps). Prag je u CSS megapikselima
+        // canvasa; ispod njega (laptop, retina, čak i retina-4K ~3MP) nema
+        // capa i hero ide pun 60fps. requestRender guard: stariji runtime bez
+        // njega ostaje na punom fps-u umesto da zamrzne scenu.
+        const HEAVY_COMPOSITE_MP = 5;
+        const canvasCssMp =
+          (app.canvas.clientWidth * app.canvas.clientHeight) / 1e6;
+        const capHeroFps =
+          canvasCssMp > HEAVY_COMPOSITE_MP &&
+          typeof app.requestRender === 'function';
+        const HERO_FRAME_MS = 33; // ~30fps
+
+        // render governor (samo capHeroFps): manual mode + requestRender na
+        // ~30fps dok je hero vidljiv. Vozi i intro rampu i izlazni scrub
+        // (pin.js) — oboje menjaju scenu pa im governor renderuje promene.
+        let govOn = false;
+        let govLast = 0;
+        const govTick = (now) => {
+          if (!govOn) return;
+          if (now - govLast >= HERO_FRAME_MS) {
+            app.requestRender();
+            govLast = now;
+          }
+          requestAnimationFrame(govTick);
+        };
+        const heroPlay = () => {
+          app.play();
+          if (capHeroFps && !govOn) {
+            govOn = true;
+            govLast = 0;
+            requestAnimationFrame(govTick);
+          }
+        };
+        const heroPause = () => {
+          govOn = false;
+          app.stop();
+        };
+
         const reveal = () => {
           hero.classList.add('is-live');
-          app.play();
+          if (capHeroFps) app.renderMode = 'manual';
+          heroPlay();
           // van viewporta hero ne sme da troši GPU (isti obrazac kao
           // kartice); IO se armira tek po reveal-u da stop() ne
           // preduhitri intro. stop()/play() pauzira i sat scene, pa se
           // animacija po povratku nastavlja tačno gde je stala.
           const io = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) app.play();
-            else app.stop();
+            if (entry.isIntersecting) heroPlay();
+            else heroPause();
           });
           io.observe(hero);
           if (!sphere) return;

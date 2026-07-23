@@ -131,10 +131,13 @@
   box-shadow: 0 0 3.2rem rgba(82, 216, 39, 0.45);
 }
 
-html.no-spline .glow-edges::before {
+/* ambijentalni lime glow — nekada iz pun-viewport grain scene, sada
+   statični CSS gradijent (nula per-frame GPU cene) na hero i final-cta */
+.glow-edges::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(85% 65% at -12% 55%, rgba(82, 216, 39, 0.3), transparent 58%),
