@@ -22,16 +22,15 @@
   }
 
   #final-cta .cta-inner h2 {
-    margin-bottom: 3.2rem;
+    margin-bottom: 2rem;
   }
 
   #final-cta .calendly-slot {
-    margin-top: 3.2rem;
-    min-height: 28rem;
+    margin-top: 2rem;
   }
 
   #final-cta .cta-fallback {
-    margin-top: 2.4rem;
+    margin-top: 1.6rem;
   }
 }
 
@@ -40,16 +39,21 @@
   z-index: 1;
 }
 
+/* kompaktniji od hero/sekcijskih h2 — booking sekcija, naslov + kalendar
+   treba da stanu zajedno u kadar */
 .cta-inner h2 {
-  font-size: var(--step-h2);
-  max-width: 18ch;
-  margin: 0 auto 4rem;
+  font-size: clamp(30px, 3.4vw, 4.6rem);
+  max-width: 20ch;
+  margin: 0 auto 2rem;
 }
 
 .calendly-slot {
-  margin: 4.8rem auto 0;
-  max-width: 72rem;
-  min-height: 32rem;
+  /* px (ne rem-skala): kalendar je fiksni widget. Širina ~1000px gura
+     Calendly u 2-kolonski prikaz (detalji + kalendar) — kompaktnije i bez
+     internog scrolla. min-height rezerviše prostor pre mount-a (bez skoka). */
+  margin: 2rem auto 0;
+  max-width: 1000px;
+  min-height: 700px;
   display: grid;
   place-items: center;
   border: 0.1rem dashed rgba(255, 255, 255, 0.25);
@@ -57,8 +61,45 @@
   color: var(--muted);
 }
 
+/* kad se widget montira: skini dashed placeholder okvir; zaobljeni uglovi
+   ostaju kroz overflow */
+.calendly-slot.is-loaded {
+  display: block;
+  place-items: initial;
+  border: none;
+  overflow: hidden;
+}
+
+/* Calendly iframe: fiksna visina + puna širina. widget.js auto-resize ovde
+   nije pouzdan (iframe ostane na default 150px jer height:100% nema
+   definitivnu roditeljsku visinu), pa visinu zaključavamo — 700px staje pun
+   2-kolonski prikaz bez internog scrolla.
+   filter: dark-mode hack — Calendly je cross-origin (ne možemo mu CSS iznutra)
+   i color param-i rade samo na plaćenom planu; invert+hue-rotate obrne belu
+   podlogu u tamnu a boje vrati ~nazad, pa se uklapa u dark sajt. (Na plaćenom
+   planu: skini filter i koristi native color param-e — vidi calendly.js.) */
+.calendly-slot iframe {
+  width: 100% !important;
+  height: 700px !important;
+  border: 0;
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
 .cta-fallback {
-  margin-top: 4rem;
+  margin-top: 2rem;
   color: var(--muted);
   font-size: 1.6rem;
+}
+
+.cta-fallback a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
+  text-decoration-color: rgba(82, 216, 39, 0.4);
+  transition: text-decoration-color 0.2s ease;
+}
+
+.cta-fallback a:hover,
+.cta-fallback a:focus-visible {
+  text-decoration-color: var(--accent);
 }

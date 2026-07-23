@@ -26,6 +26,7 @@ import { initTilt } from './modules/tilt.js';
 import { initFaq } from './modules/faq.js';
 import { initModal } from './modules/modal.js';
 import { initSpline } from './modules/spline.js';
+import { initCalendly } from './modules/calendly.js';
 
 initSpline();
 initNav();
@@ -38,3 +39,4 @@ initTimeline();
 initTilt();
 initFaq();
 initModal();
+initCalendly();

@@ -333,15 +333,17 @@
 <section id="final-cta" data-theme="dark" class="glow-edges">
   <div class="container cta-inner">
     <h2>Ready to turn your prototype into a product?</h2>
-    <!-- omotač za enter animaciju: inline transform na samom dugmetu bi
-         pregazio CSS hover lift (ista zamka kao hero intro) -->
-    <div class="cta-wrap">
-      <a class="btn-cta" href="#">Book a 30-min intro call</a>
-    </div>
-    <div class="calendly-slot mono">[PLACEHOLDER: Calendly embed]</div>
+    <!-- inline kalendar je sam CTA; zasebno dugme bi bilo suvišno (skrolovalo
+         bi do kalendara koji je odmah tu) -->
+    <div class="calendly-slot mono" id="book">Loading calendar&hellip;</div>
+    <!-- mailto: lični email za sada — zameni poslovnim kad ga otvoriš -->
     <p class="cta-fallback">
-      Not ready for a call? Email me your prototype link — I'll send back a free
-      3-point assessment.
+      Not ready for a call?
+      <a
+        href="mailto:nemanja@sportingrock.com?subject=Prototype%20assessment%20request"
+        >Email me your prototype link</a
+      >
+      &mdash; I'll send back a free 3-point assessment.
     </p>
   </div>
 </section>
